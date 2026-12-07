@@ -12,6 +12,10 @@ function result=fitCheckpoint(folder,method,training,validation,config)
         assert(result.method==method && isequaln(result.config,config) &&  isequal(result.trainingIds, ...
             training.caseIds) && isequal(result.validationIds,validation.caseIds) &&  strcmp(result.trainingFingerprint,surrogate.models.shared.podFingerprint(training)) &&  strcmp(result.validationFingerprint,surrogate.models.shared.podFingerprint(validation)),  'study:CheckpointChanged',  'Existing checkpoint mismatches requested fit.');
         if result.status=="ok"
+            if method=="rbf"
+                assert(isfield(result.report,'centerSelection') && result.report.centerSelection=="kmeans", ...
+                    'study:CheckpointChanged','This RBF checkpoint predates k-means. Use a new fit folder.');
+            end
             assert(isfile(modelFile) && strcmp(surrogate.study.hash(modelFile),result.modelHash), ...
                 'study:CheckpointChanged',  'Saved model changed or disappeared.');
         end

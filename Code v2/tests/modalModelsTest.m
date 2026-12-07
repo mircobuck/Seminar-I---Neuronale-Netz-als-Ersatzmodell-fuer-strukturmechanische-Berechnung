@@ -29,6 +29,30 @@ classdef modalModelsTest < matlab.unittest.TestCase
             data=makeModalData("train"); model=surrogate.fitModel(Method,data,modalModelsTest.settings);
             t.verifyEqual(model.state.inputMean,mean(data.inputParameters,1),AbsTol=0);
         end
+        function rbfUsesNearestMemberOfEachCluster(t)
+            data=makeModalData("train",6);
+            data.inputParameters=repmat(data.inputParameters(1,:),6,1);
+            data.inputParameters(:,1)=[.60;.62;.65;1.10;1.14;1.16];
+            cfg=modalModelsTest.settings; cfg.centerCount=2;
+            [model,report]=surrogate.fitModel("rbf",data,cfg);
+            t.verifyEqual(report.centerCaseIds,[2;5]);
+            expected=(data.inputParameters([2 5],:)-model.state.inputMean)./model.state.inputScale;
+            t.verifyEqual(model.state.centers,expected);
+            cfg.seed=43;
+            shuffled=modalstudy.subset(data,[5;3;2;6;1;4]);
+            [~,again]=surrogate.fitModel("rbf",shuffled,cfg);
+            t.verifyEqual(again.centerCaseIds,report.centerCaseIds);
+        end
+        function rbfCapsCentersAtDistinctTrainingInputs(t)
+            data=makeModalData("train",5);
+            data.inputParameters=data.inputParameters([1 1 1 4 4],:);
+            cfg=modalModelsTest.settings; cfg.centerCount=10;
+            [model,report]=surrogate.fitModel("rbf",data,cfg);
+            t.verifyEqual(report.centerCount,2);
+            t.verifyEqual(report.centerCaseIds,[1;4]);
+            pred=surrogate.predictModel(model,modalModelsTest.request(data));
+            t.verifyTrue(all(isfinite(pred.frequencyHz),'all'));
+        end
         function fullRankReconstructs(t)
             data=makeModalData("train");
             p=surrogate.models.shared.fitPod(data,6,"pod_mlp",[]);

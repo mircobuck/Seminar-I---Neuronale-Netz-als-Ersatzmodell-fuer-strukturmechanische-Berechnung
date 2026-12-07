@@ -25,9 +25,21 @@ def de(value, digits=2):
 
 def main(out):
     out = out.resolve()
+    matlab_folder = out.name.replace("'", "''")
     picks = read(out / "selected_by_size.csv")
     configs = read(out / "configuration_summary.csv")
     runs = read(out / "run_results.csv")
+    methods = {r.get("CenterSelection", "training_rows") for r in runs}
+    if methods == {"kmeans"}:
+        center_description = ("k-Means gruppiert die standardisierten Trainingsbalken. Je Gruppe dient der "
+                   "Trainingsbalken mit dem kleinsten Abstand zur Gruppenmitte als RBF-Zentrum. "
+                   "Drei k-Means++-Starts mit separatem Startwert 42 halten die Zentren über die Netz-Seeds konstant.")
+        reproduction = "Im Ordner `Code v2` zuerst in MATLAB ausführen."
+    elif methods == {"training_rows"}:
+        center_description = "Die damalige Studie wählte gleichmäßig verteilte Zeilenindizes der Trainingsmenge als Zentren."
+        reproduction = "Für diese historische Zentrenwahl den Projektstand `cbbc0259` im Ordner `Code v2` verwenden."
+    else:
+        raise ValueError(f"Unerwartete Zentrenauswahl im Studienraster: {methods}")
     full, = read(out / "amortisation_gesamtsuche.csv")
     keyed = {r["Id"]: r for r in runs}
     sizes = [12, 24, 48, 96, 192, 384]
@@ -142,14 +154,14 @@ def main(out):
         f"- **Vorgegebene Konfiguration**. {de(float(win['TrainFemSec'])/60)} min für die verwendeten FEM-Trainingsfälle, {de(win['FitSecSeed42'])} s für einen Fit und {de(win['LoadSec'])} s für einmaliges Laden ergeben {de(fixed/60)} min Vorlauf. Die Schwelle liegt bei **{win['BreakEvenFixed']}** neuen Balken. Mit vorhandenen Referenzen zählen nur Fit und Laden, entsprechend **{win['BreakEvenExisting']}** neuen Balken.",
         f"- **Komplette Suche**. Einmalig {de(float(full['TrainFemSec'])/60)} min für 384 FEM-Trainingsfälle und {de(float(full['ValidationFemSec'])/60)} min für 64 FEM-Validierungsfälle, dazu {de(float(full['FitSec'])/60)} min für 216 Fits und {de(full['LoadSec'])} s für das Laden des gewählten Modells. Die {de(float(full['TotalSec'])/60)} min Vorlauf amortisieren sich ab **{full['BreakEven']}** neuen Balken. Sind Trainings- und Validierungsreferenzen bereits vorhanden, liegt die Schwelle der Suche bei **{full['BreakEvenExisting']}** Balken.","",
         "![Kumulierte Rechenzeit von RBF und FEM](amortisation_rbf_fem.png)","","## Versuchsaufbau und Vergleichbarkeit","",
-        "216 MATLAB-Fits, eine Gauß-Schicht, 72 Konfigurationen und Seeds 42, 43, 44. Die Zielzahlen 8, 16, 32, 64 und 128 werden auf die jeweilige Trainingsgröße begrenzt und doppelte Konfigurationen entfernt. Geprüfte Gaußbreiten sind 0,5, 1 und 2 im standardisierten sechsdimensionalen Eingaberaum. Der Code wählt gleichmäßig verteilte Zeilenindizes der Trainingsmenge als Zentren. Adam optimiert die lineare Ausgabe 200 Epochen auf der CPU, mit Lernrate 0,001 und Batchgröße min(32, N). Derselbe Trainingssplit einschließlich Zeilenreihenfolge wie beim MLP, exakt dieselben 64 Validierungs- und dieselben 64 getrennten Testbalken. Die früheren Studien haben diesen Testsplit bereits verwendet.","",
+        f"216 MATLAB-Fits, eine Gauß-Schicht, 72 Konfigurationen und Seeds 42, 43, 44. Die Zielzahlen 8, 16, 32, 64 und 128 werden auf die jeweilige Trainingsgröße begrenzt und doppelte Konfigurationen entfernt. Geprüfte Gaußbreiten sind 0,5, 1 und 2 im standardisierten sechsdimensionalen Eingaberaum. {center_description} Adam optimiert die lineare Ausgabe 200 Epochen auf der CPU, mit Lernrate 0,001 und Batchgröße min(32, N). Derselbe Trainingssplit einschließlich Zeilenreihenfolge wie beim MLP, exakt dieselben 64 Validierungs- und dieselben 64 getrennten Testbalken. Die früheren Studien haben diesen Testsplit bereits verwendet.","",
         "Die Auswahl wurde vor der Testauswertung eingefroren. Für jedes Netz werden 384 relative Fehler aus sechs nach Frequenz sortierten Rängen und 64 Balken ausgewertet. Fehler = 100 × |RBF − FEM| / FEM. Das P95 ist der 365. Wert der aufsteigend sortierten Fehler. Auswahl je Trainingsgröße nach kleinstem mittleren Validierungs-P95, danach Validierungsmedian. Die FEM liefert die Referenzfrequenzen.","",
         "Zeitmessung wie beim MLP auf zwölf identischen Benchmarkbalken. Für die FEM liegen zwei serielle Messungen je Fall vor. Für jedes der 72 Seed-42-Netze wurden nach Aufwärmen 30 Einzelmessungen pro Fall sowie 30 gemeinsame 12er-Aufrufe durchgeführt. Die Zeiten pro Einzelbalken sind Mittelwerte der zwölf Fallmediane. FEM- und RBF-Zeiten stammen aus verschiedenen Läufen, die Laptoplast kann abweichen. Die zusätzliche Zehner-Kontrollmessung ergab 15,76 s je FEM-Fall im Mittel. Für die Schwellen gilt der fallgleiche Zwölfer-Benchmark.","",
         "Der Fit umfasst die Modellanpassung einschließlich Skalierung und Zentrumsberechnung. FEM-Datenerzeugung und Laden sind eigene Kostenblöcke. Für jede verwendete Trainings-ID gilt die gemessene FEM-Dauer abzüglich der dokumentierten Windows-Ruhephasen. Vorhandene FEM-Daten wurden wiederverwendet. Die einmaligen Testreferenzen zur Studienprüfung, Benchmarkwiederholungen, Softwareentwicklung und Auswertung sind außerhalb der Amortisationsrechnung. Die Schwellen gelten für neue Fälle mit ähnlicher Fallmischung und werden zusammen mit dem Testfehler interpretiert.","",
         f"Die aktuelle RBF-Studie lief in MATLAB R2025b auf einem AMD Ryzen 5 4500U. Vom Start der Studienaufzeichnung vor dem ersten Fit bis zum Ende der Test- und Zeitmessungen vergingen {de(float(full['ElapsedFromFirstStudyStartSec'])/60,1)} min. Die Fit-Summe von {de(float(full['FitSec'])/60,1)} min geht in die Suchkosten ein. Die bereits früher erzeugten FEM-Referenzen verursachten in diesem Durchlauf keine zusätzliche Solverzeit.","",
         f"Das bereits untersuchte, auf denselben Splits gewählte MLP erreicht {de(msel['mean_TestMedianPct'])} % Testmedian und {de(msel['mean_TestP95Pct'])} % Test-P95. Bei {de(1000*float(msel['MlpMeanSingleSec']))} ms pro neuem Balken liegt seine Schwelle inklusive FEM-Trainingsdaten bei {msel['BreakEvenPairedAwakeDataFitLoad']} Balken, mit kompletter 64/128-Suche bei {cost['BreakEven']}.","","## Daten und Reproduktion","",
         "[Alle 72 Konfigurationen](configuration_summary.csv) · [216 Einzelnetze](run_results.csv) · [FEM- und RBF-Frequenzen im Test](test_frequencies.csv) · [Modellwahl und Kosten je Trainingsumfang](selected_by_size.csv) · [Kosten der vollständigen Suche](amortisation_gesamtsuche.csv). Modelle, Fit-Protokolle, Trainings-IDs und Benchmark-Rohzeiten liegen unter `fits/`.","",
-        "Im Ordner `Code v2` zuerst in MATLAB ausführen.","","```matlab","addpath('studies/modal_rbf')","runModalRbfGrid","evaluateModalRbfGrid","```","","Anschließend den Bericht erzeugen.","","```powershell","py -3.12 studies/modal_rbf/report_rbf.py experiments/modal_rbf_grid_20261206","```",""]
+        reproduction,"","```matlab","addpath('studies/modal_rbf')",f"out = fullfile('experiments','{matlab_folder}');","runModalRbfGrid(out)","evaluateModalRbfGrid(out)","```","","Anschließend den Bericht erzeugen.","","```powershell",f'py -3.12 studies/modal_rbf/report_rbf.py "experiments/{out.name}"',"```",""]
     (out/"REPORT.md").write_text("\n".join(lines),encoding="utf-8")
 
 

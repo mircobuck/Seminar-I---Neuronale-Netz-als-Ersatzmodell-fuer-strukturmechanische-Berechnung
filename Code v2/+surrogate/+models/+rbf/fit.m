@@ -4,6 +4,9 @@ function [state,report] = fit(data,config)
 %   layers of hiddenWidth neurons. Default 1 is the original linear RBF.
 %   Requires seed; optional centerCount (64), rbfWidth (1), optimizer
 %   ("adam"), maxEpochs (200), miniBatchSize (32), learningRate (1e-3).
-%   Centers are evenly spaced training rows, as in Mirco's original RBF.
+%   On standardized training inputs, k-means++ runs three replicates with
+%   a separate seed (42). Each center is the training case nearest to its
+%   own centroid. At most one center per distinct input vector is used.
+%   report.centerCaseIds lists the selected cases in feature-column order.
 [state,report]=surrogate.models.shared.fitNeural("rbf",data,config);
 end

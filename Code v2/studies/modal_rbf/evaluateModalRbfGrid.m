@@ -2,7 +2,7 @@ function evaluateModalRbfGrid(out)
 % Evaluate the frozen grid and measure seed 42 using the MLP timing protocol.
 root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
 addpath(root); setupProject;
-if nargin==0, out=fullfile(root,'experiments','modal_rbf_grid_20261206'); end
+if nargin==0, out=fullfile(root,'experiments','modal_rbf_grid_kmeans'); end
 prior=fullfile(root,'experiments','modal_mlp128_val64_20261206');
 selectionFile=fullfile(out,'validation_selection.csv');
 assert(strcmp(surrogate.study.hash(selectionFile),strtrim(fileread(fullfile(out,'validation_selection.sha256')))));

@@ -2,7 +2,7 @@ function runModalRbfGrid(out)
 % Train the one-hidden-layer RBF grid and freeze the validation selection.
 root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 addpath(root); setupProject;
-if nargin==0, out=fullfile(root,'experiments','modal_rbf_grid_20261206'); end
+if nargin==0, out=fullfile(root,'experiments','modal_rbf_grid_kmeans'); end
 prior=fullfile(root,'experiments','modal_mlp128_val64_20261206');
 train=surrogate.loadDataset(fullfile(root,'data_generation','data','modal','train.mat'));
 val=surrogate.loadDataset(fullfile(root,'experiments','modal_mlp64_12bis384_val64_20261206','validation_reference','val.mat'));
@@ -14,8 +14,12 @@ envFile=fullfile(out,'environment.mat');
 if ~isfile(envFile)
     metadata=struct('startedPosix',posixtime(datetime('now','TimeZone','UTC')), ...
         'budgetSeconds',Inf,'pilotSpentSeconds',0,'matlab',version,'trainingSizes',sizes, ...
-        'networkSeeds',seeds,'widths',widths,'requestedCenters',[8 16 32 64 128]);
+        'networkSeeds',seeds,'widths',widths,'requestedCenters',[8 16 32 64 128],'centerSelection',"kmeans");
     save(envFile,'metadata');
+else
+    saved=load(envFile,'metadata');
+    assert(isfield(saved.metadata,'centerSelection') && saved.metadata.centerSelection=="kmeans", ...
+        'study:CheckpointChanged','This study used different RBF centers. Choose a new output folder.');
 end
 rows=cell(216,1); count=0;
 for n=sizes
@@ -34,8 +38,8 @@ for n=sizes
                 result=surrogate.study.fitCheckpoint(fullfile(out,'fits',id),"rbf",trainN,val,cfg);
                 assert(result.status=="ok" && result.report.centerCount==k && result.undefinedCount==0,'%s: %s',id,result.message);
                 count=count+1;
-                rows{count}=table(id,n,k,sigma,seed,result.fitSeconds,100*result.medianError,100*result.p95Error,string(result.modelHash), ...
-                    'VariableNames',{'Id','N','K','Sigma','Seed','FitSec','ValMedianPct','ValP95Pct','ModelSHA256'});
+                rows{count}=table(id,n,k,sigma,seed,result.fitSeconds,100*result.medianError,100*result.p95Error,string(result.modelHash),result.report.centerSelection, ...
+                    'VariableNames',{'Id','N','K','Sigma','Seed','FitSec','ValMedianPct','ValP95Pct','ModelSHA256','CenterSelection'});
             end
         end
     end

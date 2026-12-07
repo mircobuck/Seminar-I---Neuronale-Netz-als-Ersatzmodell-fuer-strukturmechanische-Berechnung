@@ -46,8 +46,8 @@ centerTimer=tic;
 % centers are only used for RBF, not for MLP. architecture is defined by hiddenWidth and hiddenLayers
 centers=[];
 if method=="rbf"
-    count=min(cfg.centerCount,size(X,1));
-    centers=X(round(linspace(1,size(X,1),count)),:);
+    centerRows=kmeansRepresentatives(X,data.caseIds,cfg.centerCount);
+    centers=X(centerRows,:);
     X=surrogate.models.shared.rbfFeatures(X,centers,cfg.rbfWidth);
     hidden=repmat(cfg.hiddenWidth,1,cfg.hiddenLayers-1);
 else
@@ -92,7 +92,35 @@ report=struct('method',method,'trainingCount',size(X,1), ...
     'optimizer',cfg.optimizer,'lossMode',cfg.lossMode,'settings',cfg, ...
     'timing',struct('preprocessSeconds',preprocessSeconds,'centerSeconds',centerSeconds, ...
     'networkSetupSeconds',networkSetupSeconds,'trainingSeconds',trainingSeconds,'regressionSeconds',trainSeconds));
-if method=="rbf", report.centerCount=size(centers,1); end
+if method=="rbf"
+    report.centerCount=size(centers,1);
+    report.centerSelection="kmeans";
+    report.centerCaseIds=data.caseIds(centerRows);
+end
+end
+
+function rows = kmeansRepresentatives(X,caseIds,requested)
+% Sort by case ID for reproducible starts and ties, independent of input order.
+[~,order]=sort(caseIds);
+points=X(order,:);
+[~,distinct]=unique(points,'rows','stable');
+if requested>=numel(distinct)
+    % Every distinct case is a center; preserve the training feature order.
+    rows=sort(order(distinct));
+    return
+end
+% The centers stay fixed across the network seeds used in a study.
+stream=RandStream('mt19937ar','Seed',42);
+[group,~,~,squaredDistances]=kmeans(points,requested,'Start','plus', ...
+    'Distance','sqeuclidean','Replicates',3,'EmptyAction','singleton', ...
+    'Options',statset('UseParallel',false,'Streams',stream));
+representatives=zeros(requested,1);
+for k=1:requested
+    members=find(group==k);
+    [~,nearest]=min(squaredDistances(members,k));
+    representatives(k)=members(nearest);
+end
+rows=order(sort(representatives));
 end
 
 function cfg = defaults(cfg)
