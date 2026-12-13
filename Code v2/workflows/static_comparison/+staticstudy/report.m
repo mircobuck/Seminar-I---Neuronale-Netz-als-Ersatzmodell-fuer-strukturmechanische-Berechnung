@@ -22,45 +22,19 @@ function report(out,cfg)
         batch=NaN;
         singleIqr=NaN;
         batchIqr=NaN;
-        timeFile=fullfile(files(k).folder,'interpolation.mat');
-        if isfile(timeFile)
-            assert(isfile(string(timeFile)+'.sha256') && strcmp(staticstudy.hash(timeFile), ...
-                strtrim(fileread(string(timeFile)+'.sha256'))),'study:EvaluationChanged','Timing checkpoint changed.');
-            t=load(timeFile,'observed');
-            single=median(t.observed.singleTimes);
-            batch=median(t.observed.batchTimes);
-            if ~isempty(t.observed.singleTimes)
-                singleIqr=iqr(t.observed.singleTimes);
-                batchIqr=iqr(t.observed.batchTimes);
-            end
+        % Only interpolation carries timing samples. Share them by run ID below.
+        if ~isempty(q.singleTimes)
+            single=median(q.singleTimes);
+            batch=median(q.batchTimes);
+            singleIqr=iqr(q.singleTimes);
+            batchIqr=iqr(q.batchTimes);
         end
-        prep=NaN;
-        pod=NaN;
-        regression=NaN;
-        center=NaN;
-        networkSetup=NaN;
-        optimization=NaN;
-        if isfield(q.report,'timing')
-            t=q.report.timing;
-            if isfield(t,'preprocessSeconds')
-                prep=t.preprocessSeconds;
-            end
-            if isfield(t,'podSeconds')
-                pod=t.podSeconds;
-            end
-            if isfield(t,'centerSeconds')
-                center=t.centerSeconds;
-            end
-            if isfield(t,'regressionSeconds')
-                regression=t.regressionSeconds;
-            end
-            if isfield(t,'networkSetupSeconds')
-                networkSetup=t.networkSetupSeconds;
-            end
-            if isfield(t,'trainingSeconds')
-                optimization=t.trainingSeconds;
-            end
-        end
+        prep=timing(q.report,'preprocessSeconds');
+        pod=timing(q.report,'podSeconds');
+        center=timing(q.report,'centerSeconds');
+        regression=timing(q.report,'regressionSeconds');
+        networkSetup=timing(q.report,'networkSetupSeconds');
+        optimization=timing(q.report,'trainingSeconds');
         sharedPod=0;
         if startsWith(runId,"controlled")
             token=regexp(char(runId),'n(\d+)_rep(\d+)_rank(\d+)','tokens','once');
@@ -80,7 +54,7 @@ function report(out,cfg)
         N=numel(q.trainingIds);
         fitSeconds=q.fitSeconds;
         standaloneFitSeconds=fitSeconds+sharedPod;
-        undefined=sum(~isfinite(e));
+        undefined=stats.undefinedCount;
         modelBytes=q.modelBytes;
         loadSeconds=q.loadSeconds;
         saveSeconds=q.saveSeconds;
@@ -93,12 +67,16 @@ function report(out,cfg)
             1),  q.caseIds(:),  q.relative(:),  q.absolute(:),  q.referenceNorm(:),  q.tipError(:),  q.maxMagnitudeError(:),  q.femTip(:),  q.eulerBernoulliTip(:),  q.timoshenkoTip(:),  q.projectionSquared(:),  q.regressionSquared(:),  q.reconstructionSquared(:),  q.decompositionResidual(:),  q.decompositionValid(:),  abs(q.tipError(:)),  abs(q.maxMagnitudeError(:)),  'VariableNames',  {'RunId','Method','Role','Status','Message','CaseId','Relative','Absolute','ReferenceNorm','TipError',  'MaxMagnitudeError',  'FemTip',  'EulerBernoulliTip',  'TimoshenkoTip',  'ProjectionSquared',  'RegressionSquared',  'ReconstructionSquared',  'DecompositionResidual',  'DecompositionValid',  'AbsoluteTipError',  'AbsoluteMaxMagnitudeError'});
         cases=[cases;c]; %#ok<AGROW>
     end
+    timed=find(rows.role=="interpolation");
+    [found,idx]=ismember(rows.id,rows.id(timed));
+    columns={'single','batch','singleIqr','batchIqr'};
+    rows(found,columns)=rows(timed(idx(found)),columns);
     writetable(rows,fullfile(out,'run_results.csv'));
     writetable(cases,fullfile(out,'case_results.csv'));
     pipeline=rows(startsWith(rows.id,"runs"),:);
     summaries=table;
     for role=["interpolation","extrapolation"]
-        for method=["mlp","rbf","pod_mlp","pod_gpr"]
+        for method=cfg.methods(:)'
             for n=cfg.training_sizes(:)'
                 part=pipeline(pipeline.role==role & pipeline.method==method & pipeline.N==n,:);
                 if isempty(part)
@@ -135,7 +113,7 @@ function report(out,cfg)
     costs=a.metadata.historicalReferenceCosts;
     writetable(costs,fullfile(out,'reference_costs_historical.csv'));
     search=table;
-    for method=["mlp","rbf","pod_mlp","pod_gpr"]
+    for method=cfg.methods(:)'
         a=load(fullfile(out,'tuning',method,'search_summary.mat'),'info');
         info=a.info;
         sessions=readtable(fullfile(out,'tuning',method,'search_sessions.csv'),'TextType','string');
@@ -197,4 +175,11 @@ function report(out,cfg)
         'TipError ist die vorzeichenbehaftete Abweichung von uz am Punkt (1,0.5,0.5); MaxMagnitudeError ist die vorzeichenbehaftete Differenz der Maximalbetraege. Absolute Varianten stehen zusaetzlich in case_results.csv.\n\n');
     fprintf(fid, ...
         'Die vollstaendigen Modell- und Datenkosten, Suchhistorie und Fehlversuche sind in den zugehoerigen Checkpoints und Tabellen dokumentiert. Analytische Balkenloesungen sind keine exakte 3D-Feldreferenz.\n');
+end
+
+function seconds=timing(report,field)
+    seconds=NaN;
+    if isfield(report,'timing') && isfield(report.timing,field)
+        seconds=report.timing.(field);
+    end
 end

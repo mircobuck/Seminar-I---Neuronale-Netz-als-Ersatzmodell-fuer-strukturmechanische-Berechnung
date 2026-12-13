@@ -4,10 +4,12 @@
 *.py[cod]
 __pycache__/
 *.aux
+*.blg
 *.log
 *.out
 *.toc
 .DS_Store
+~$*.pptx
 
 # New rerun artifacts remain local; provenance and compact reports are versioned.
 Code v2/experiments/static_comparison_*/**/*.mat

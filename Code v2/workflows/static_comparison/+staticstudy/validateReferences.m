@@ -1,4 +1,4 @@
-function validateReferences(out,cfg)
+function [train,val,subsets,blocks] = validateReferences(out,cfg)
     %validateReferences Check split metadata without reading test displacement labels.
     train = surrogate.loadDataset(cfg.paths.training_file);
     val = staticstudy.reference(out,"train","val");
@@ -25,5 +25,12 @@ function validateReferences(out,cfg)
         end
         parameters=[parameters;X]; %#ok<AGROW>
         allIds=[allIds;design.id]; %#ok<AGROW>
+    end
+
+    % Only tune and train need the ordered block assignments and nested subsets.
+    if nargout>2
+        blocks = staticstudy.trainingBlocks(train,cfg);
+        subsets = surrogate.study.nestedTrainingSubsets(train.caseIds,blocks, ...
+            cfg.training_sizes,cfg.seeds_selection);
     end
 end

@@ -1,0 +1,145 @@
+\section{Eigenfrequenzen des Balkens mit konstantem Querschnitt}
+\label{sec:modal}
+
+\subsection{Sechs Frequenzränge als Lernziel}
+
+Bei der freien Schwingung des eingespannten Balkens tritt die Dichte
+$\rho$ an die Stelle der statischen Last. Die übrigen Eingaben sind
+Länge, Breite, Höhe, Elastizitätsmodul und Querkontraktionszahl. Aus
+dem dreidimensionalen Eigenwertproblem
+$\mathbf{K}\boldsymbol{\phi}_j=\omega_j^2\mathbf{M}\boldsymbol{\phi}_j$
+werden die sechs kleinsten positiven Frequenzen
+$f_j=\omega_j/(2\pi)$ in Hertz übernommen. Die FEM verwendet quadratische
+Elemente mit der Netzvorgabe $\min(b,h)/3$. Für drei exemplarische Balken
+änderten sich die sechs verfolgten Frequenzen bei Verfeinerung von
+Netzdivisor 3 auf 4 um höchstens 0,172\,\%, von 4 auf 6 um höchstens
+0,121\,\%.
+
+Die Modelle lernen die Frequenzen in aufsteigender Reihenfolge. Derselbe
+Rang kann bei unterschiedlichen Geometrien zu verschiedenen
+Schwingungsformen gehören. Wie stark sich das auswirken kann, zeigt der
+Vergleich mit Euler--Bernoulli auf den 64 Testbalken. Dazu werden die
+analytischen Biegefrequenzen beider Hauptrichtungen gemeinsam sortiert
+und die ersten sechs Werte mit den entsprechenden FEM-Rängen verglichen.
+Die Medianabweichungen, jeweils bezogen auf die FEM-Frequenz, betragen
+der Reihe nach 0,13, 0,64, 2,93, 7,07, 65,20 und 61,55\,\%.
+
+Die ersten beiden Ränge eignen sich damit gut zur Plausibilitätsprüfung.
+Bei höheren Rängen können Torsions- oder Längsschwingungen in die
+FEM-Reihenfolge eintreten. Auch Schubverformung und Rotationsträgheit
+begrenzen die Biegenäherung. Welcher Effekt bei einem bestimmten Balken
+überwiegt, bleibt ohne Zuordnung der Eigenformen offen. Die Bewertung
+der Ersatzmodelle verwendet daher für alle sechs Ränge die FEM als
+Referenz.
+
+\subsection{Vier Verfahren auf demselben Testdatensatz}
+
+Der Vergleich vom 24.~November 2026 verwendet 384 Trainings-, 12
+Validierungs- und 64 Testbalken. Die Modellwahl minimiert den Mittelwert
+von $|\hat f_j-f_j|/f_j$ über alle Validierungsbalken und Ränge. Die
+Suche umfasst 8 MLP-, 12 RBF-, 16 POD-MLP- und 32 POD-GPR-Kandidaten.
+Die geringe Zahl an Validierungsbalken begrenzt die Verlässlichkeit
+kleiner Unterschiede. Die Testfälle waren aus früheren Untersuchungen
+bereits bekannt und decken keine gezielte Extrapolation ab.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Sechs Frequenzen je Balken bei 384 Trainingsfällen. Fehler in
+Prozent, gemittelt über die drei Einzelnetze beziehungsweise für einen
+deterministischen POD-GPR-Fit. Die letzte Spalte zählt Balken mit
+verletzter Frequenzreihenfolge je Modell.}
+\label{tab:modal_vergleich}
+\begin{tabular}{lrrrr}
+\toprule
+Modell & Mittel & Median & P95 & Reihenfolge verletzt \\
+\midrule
+MLP           & 1,55 & 1,17 & 4,28 & 0 von 64 \\
+RBF           & 2,87 & 2,15 & 8,05 & 3--4 von 64 \\
+POD-MLP (Rang 5) & 1,79 & 1,13 & 6,17 & 1--4 von 64 \\
+POD-GPR (Rang 6) & 0,66 & 0,43 & 2,03 & 1 von 64 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Je Einzelmodell gehen 384 relative Testfehler in die Kennzahlen ein.
+Das P95 ist der 365.~Wert der sortierten Fehler. Sechs Frequenzen
+desselben Balkens sind statistisch voneinander abhängig. Entsprechend
+bleibt die Zahl verschiedener Testgeometrien auch bei mehreren
+Initialisierungen auf 64 begrenzt. Die Vorhersagen wurden ohne
+nachträgliches Sortieren oder Begrenzen ausgewertet. Das MLP hält die
+Reihenfolge in allen drei Läufen ein. Beim genauesten Modell, POD-GPR,
+vertauscht sich bei einem Balken die Reihenfolge mindestens zweier
+Ausgaben (Tabelle~\ref{tab:modal_vergleich}).
+
+POD-GPR erzielt bereits bei 24, 48, 96 und 192 Trainingsfällen die
+kleinsten mittleren Fehler im Hauptvergleich. Sie liegen bei 6,75,
+3,39, 1,92 und 1,29\,\%. Die aus den Trainingsfrequenzen ermittelte
+POD-Basis hat im gewählten Modell Rang 6. Alle sechs Dimensionen bleiben
+also erhalten. Ein Kontrollversuch mit 384 Trainingsfällen ergibt für
+die Ränge 4, 5 und 6 ein P95 von 11,80, 2,03 und 2,03\,\%. Der fünfte
+Koeffizient verbessert die Vorhersage deutlich, der sechste trägt auf
+diesen Testfällen wenig bei. Ein Vorteil der Koordinatentransformation
+gegenüber sechs direkt angepassten Gaußprozessen lässt sich aus diesem
+Vergleich nicht ableiten.
+
+\subsection{Lernkurven für Netzbreite, Tiefe und direkte RBF-Regression}
+
+Die Versuche vom 6.~Dezember 2026 erweitern die Validierung auf 64
+Balken. Maßgeblich ist nun das über drei Initialisierungen gemittelte
+Validierungs-P95. Die 64 Testbalken bleiben dieselben. Für jede Breite
+wurden eine bis sechs versteckte Schichten mit Tanh-Aktivierung geprüft.
+Die Kombination aus zwei Breiten, sechs Tiefen, sechs verschachtelten
+Trainingsgrößen und drei Initialisierungen ergibt 216 MLP-Fits. Alle
+Netze verwenden Adam mit einer Lernrate von 0,001, 200 Epochen und
+einer Stapelgröße von $\min(32,N)$.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Lernkurven für den einfachen Balken. Je Trainingsgröße $N$ wählt
+die Validierung die MLP-Tiefe oder die Zahl der RBF-Zentren $K$ und
+die Gaußbreite. Angegeben ist jeweils das Test-P95 in Prozent.}
+\label{tab:modal_lernen}
+\begin{tabular}{rrrrrrr}
+\toprule
+& \multicolumn{2}{c}{MLP mit 64} & \multicolumn{2}{c}{MLP mit 128} &
+\multicolumn{2}{c}{Direktes RBF-Netz} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$N$ & Tiefe & P95 & Tiefe & P95 & $K$ & P95 \\
+\midrule
+12  & 5 & 33,93 & 5 & 43,59 & 12  & 96,75 \\
+24  & 3 & 22,77 & 3 & 19,70 & 24  & 95,80 \\
+48  & 4 & 28,89 & 5 & 24,81 & 48  & 75,76 \\
+96  & 4 &  9,19 & 4 &  6,82 & 96  & 32,40 \\
+192 & 3 &  5,37 & 5 &  4,26 & 128 & 39,31 \\
+384 & 3 &  3,69 & 6 &  3,40 & 128 & 37,46 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bei identischer Tiefe und Trainingsgröße erreicht das breitere MLP in
+23 von 36 Paaren das kleinere Validierungs-P95. Bei 384 Fällen wählt
+die Validierung drei Schichten mit 64 beziehungsweise sechs Schichten
+mit 128 Neuronen. Das tiefere Netz erzielt das kleinere Test-P95, das
+schmalere Netz den kleineren Testmedian von 1,02 gegenüber 1,12\,\%.
+Für 64 Neuronen erreicht die sechste Schicht bei keiner Trainingsgröße
+das beste Validierungs-P95. Auch die Lernkurven in
+Tabelle~\ref{tab:modal_lernen} verlaufen unregelmäßig. Beim Schritt
+von 24 auf 48 Fälle steigt das Test-P95 beider MLP-Varianten. Da sich
+auch die gewählte Tiefe ändert, lässt sich dieser Anstieg keinem
+einzelnen Faktor zuschreiben.
+
+Der separate RBF-Versuch mit 216 Fits verwendet eine Gauß-Schicht und
+eine lineare Ausgabe. Laut Versuchsbericht wurden die Zentren über
+gleichmäßig verteilte Zeilenindizes der Trainingsmenge bestimmt. Im
+November enthielt das ausgewählte RBF-Netz zusätzlich eine versteckte
+Tanh-Schicht. Die Ergebnisse von 8,05 und 37,46\,\% P95 gehören damit
+zu unterschiedlichen Architekturen und Auswahlverfahren. Beim direkten
+Netz gewann durchgehend die größte geprüfte Gaußbreite von 2,0. Sein
+Testmedian bei 384 Fällen liegt bei 8,75\,\%. Größere Breiten oder
+andere Verfahren zur Zentrenwahl bleiben durch dieses Raster offen.
+
+\subsection{Zeitbedarf und Bedeutung der Datenkosten}
+
+Im November lag der Median der zwölf fallweisen FEM-Mediane bei 11,79~s, beim geladenen POD-GPR bei 3,68~ms. Mit vorhandenen Daten amortisierte sich der Fit nach drei Anfragen, einschließlich Suche nach 56. Im Dezember betrug das Mittel derselben FEM-Mediane 14,87~s. Das ausgewählte 128er-MLP benötigte im Mittel 9,31~ms pro Balken. Fit und Laden amortisierten sich nach zwei Anfragen, mit Erzeugung der Trainingsdaten nach 365. Die gesamte Suche erforderte 531 Anfragen zur Amortisation. Dazu zählen 27,72~min für 216 Fits, 89,87~min für Trainingsdaten, 13,71~min für Validierungsdaten und das Laden. Kostenumfang und Zeitstatistik unterscheiden sich zwischen den Studien.

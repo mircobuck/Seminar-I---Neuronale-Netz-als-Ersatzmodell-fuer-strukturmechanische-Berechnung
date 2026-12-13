@@ -1,0 +1,25 @@
+\section{Fragestellung und Vergleichsplan}
+\label{sec:auftrag}
+
+Die Projektbeschreibung zum Masterseminar~I der Technischen Hochschule Ulm fragt, wann sich neuronale Netze als Ersatz für zeitaufwendige strukturmechanische Berechnungen eignen. Für die spätere Nutzung im Labor ist entscheidend, welche Genauigkeit bei einer \emph{neuen} Kombination von Geometrie und Material erreichbar ist und wie viele Referenzrechnungen dieser Genauigkeit vorausgehen.
+
+\subsection{Drei Aufgaben mit unterschiedlicher Schwierigkeit}
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.225\linewidth}YY@{}}
+\toprule
+\textbf{Versuch} & \textbf{Ziel der Vorhersage} & \textbf{Leitfrage} \\
+\midrule
+Statischer Balken & 1\,575 Verschiebungswerte auf einem normierten Gitter & Lohnt es sich, das Feld vor der Regression zu komprimieren?\\[3pt]
+Ungestufter Balken, freie Schwingung & Sechs geordnete Eigenfrequenzen & Wie wirken sich Netztiefe, Breite, Basis und Trainingsumfang aus?\\[3pt]
+Gestufter Balken, freie Schwingung & Dieselben sechs Ränge bei veränderlichem Querschnitt & Wie viel Datenbedarf entfällt durch ein 1D-Modell und die Unterscheidung der Moden?\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Welche Vergleiche sind belastbar?}
+
+Die statische Feldnorm und der mittlere relative Frequenzfehler beschreiben verschiedene Größen. Auch zwischen den beiden Frequenzstudien ändern sich Geometrie, FEM-Implementierung, Versuchsplan und Testmenge. Ein kleinerer Zahlenwert in einem anderen Versuch erlaubt daher keine Aussage über die Überlegenheit eines Verfahrens. Die Modellvergleiche erfolgen jeweils innerhalb derselben Aufgabe und desselben Testsatzes.
+
+Als Trainingsumfang \(N\) zählt die Zahl verschiedener Balken mit 3D-Referenz im jeweiligen Fit. Zusätzliche Validierungs-, Test- und Kontrollrechnungen werden getrennt ausgewiesen. Die Untersuchung übernimmt dokumentierte Resultate aus den früheren Experimenten. Neu berechnet wurden die drei aufeinander abgestimmten Lernkurven für den Sprungbalken einschließlich des Ausgangsmodells. Alle dafür benötigten 3D-Referenzen lagen bereits vor. Der Anhang ordnet die Ergebnisse den MATLAB-Dateien und Tabellen zu.
+
+\subsection{Vorgehen bei der Literaturrecherche}
+\input{kapitel/recherche}

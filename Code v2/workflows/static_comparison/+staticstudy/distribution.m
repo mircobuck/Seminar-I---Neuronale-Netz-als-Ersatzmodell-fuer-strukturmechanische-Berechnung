@@ -1,11 +1,15 @@
-function [spaceIds,skewIds]=distribution(train,eligibleIds,cfg)
+function [spaceIds,skewIds]=distribution(train,eligibleIds,cfg,blocks)
     % Hold common parameter extrema and block quotas fixed across both designs.
-    data=staticstudy.subset(train,eligibleIds);
+    [data,idx]=staticstudy.subset(train,eligibleIds);
     X=(data.inputParameters-reshape(cfg.lower,1,[]))./(reshape(cfg.upper,1,[])-reshape(cfg.lower,1,[]));
     [~,imin]=min(X,[],1);
     [~,imax]=max(X,[],1);
     anchors=unique([imin imax]);
-    block=staticstudy.trainingBlocks(data,cfg);
+    if nargin<4
+        block=staticstudy.trainingBlocks(data,cfg);
+    else
+        block=blocks(idx);
+    end
     target=cfg.distribution_size;
     quota=target/2;
     assert(numel(anchors)<target && sum(block(anchors))<=quota &&  sum(~block(anchors))<=quota, ...

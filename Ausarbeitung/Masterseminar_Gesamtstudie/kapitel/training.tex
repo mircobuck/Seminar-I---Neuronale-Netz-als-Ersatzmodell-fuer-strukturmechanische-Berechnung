@@ -1,0 +1,29 @@
+\subsection{Wann lohnt sich ein Verfahren zweiter Ordnung?}
+
+Die Korrektur eines Balkenmodells stellt ein kleines nichtlineares Ausgleichsproblem dar. Bei 150 Parametern hat eine volle quadratische Matrix im Parameterraum nur \(150^2=22\,500\) Einträge. Für ein Netz mit vielen Tausend Ausgaben kann dieselbe Strategie schon wegen der Zahl der Gewichte unpraktisch werden. Deshalb ist die Wahl des Trainingsverfahrens an die Ausgabeform zu koppeln.
+
+\textbf{BFGS und Levenberg--Marquardt.}
+Quasi-Newton-Verfahren aktualisieren die geschätzte Krümmung mit den Änderungen der Parameter und Gradienten zwischen zwei Schritten \citep{Fletcher1970}. BFGS benötigt dafür keine vollständige Matrix aller Residuenableitungen. Levenberg--Marquardt (LM) nutzt die Struktur der Quadratsumme explizit. Für den Residuenvektor \(r\) und seine Jacobi-Matrix \(J\) lautet eine Form des Schrittes
+\[
+  (J^\top J+\mu I)\,\Delta w=-J^\top r.
+\]
+Eine größere Dämpfung \(\mu\) verkleinert den Schritt. Hagan und Menhaj \citep{Hagan1994} berichten für kleine Feedforward-Netze Vorteile gegenüber den dort gewählten Alternativen. Ihr Versuch ist kein Laufzeitvergleich mit dem hier eingesetzten BFGS. Bereits beim Sprungbalken umfasst \(J\) bei 384 Fällen und sechs Ausgaben vor Regularisierung \(2\,304\times150\) Einträge. Die Kosten einer Iteration und die Zahl der nötigen Iterationen sind getrennt zu betrachten.
+
+\textbf{Regularisierung und Adam.}
+Foresee und Hagan \citep{Foresee1997} verwenden eine Gauß--Newton-Näherung für die bayessche Anpassung der Gewichte von Datenfehler und Parameterstrafe. Der Vergleich mit festem \(L^2\)-Faktor verändert damit auch das Lernziel. Adam schätzt laufend das erste und das unzentrierte zweite Moment der Gradienten und passt die Schrittweiten komponentenweise an \citep{Kingma2015}. Beim gestuften Balken wird in jedem Schritt die gesamte Trainingsmenge benutzt. Die Untersuchung sagt daher wenig darüber aus, wie Adam bei zufälligen Mini-Batches und viel größeren Datensätzen abschneiden würde.
+
+\subsection{Welche Geometrien sollten in den Trainingssatz?}
+
+Ein Latin Hypercube belegt für jede Eingangsvariable jedes gleich wahrscheinliche Intervall genau einmal \citep{McKay1979}. Gute eindimensionale Abdeckung lässt gemeinsame Lücken mehrerer Variablen zu. Das Maximin-Kriterium bewertet den kleinsten Abstand zweier Punkte \citep{Morris1995}. Eine schrittweise Auswahl weit entfernter Kandidaten nähert diesen Entwurf an. Wie stark ein Längen- oder Materialunterschied in den Abstand eingeht, bestimmt die Skalierung der Merkmale.
+
+Bei \(k\)-Medoids stammen die Repräsentanten \(S\) aus dem Kandidatenpool \(P\). Das Ziel
+\[
+    \min_{S\subset P,\, |S|=k}\ \sum_{x\in P}\min_{s\in S}d(x,s)
+\]
+bewertet die typische Nähe zu einem Repräsentanten. Das PAM-Verfahren sucht Verbesserungen durch den Austausch ausgewählter Punkte \citep{Kaufman1990}. Ein Medoid ist ein tatsächlich simulierbarer Balken. Für das Seminar ist die Trennung von zwei Zielen wichtig. Weder der kleinste Abstand zwischen Repräsentanten noch die mittlere Entfernung zum nächsten Repräsentanten enthalten Information über eine lokale Änderung der Frequenzreihenfolge. Gerade dort kann die zu lernende Abweichung stark variieren. Die drei Auswahlprinzipien sind deshalb unter gleichem FEM-Budget zu vergleichen.
+
+\subsection{Was ein zurückgehaltener Test aussagt}
+
+Cawley und Talbot \citep{Cawley2010} zeigen, wie bereits die Optimierung eines verrauschten Auswahlkriteriums eine günstige Leistungsbewertung erzeugen kann. Die Trenneinheit ist hier der gesamte Balken. Eine Aufteilung einzelner Frequenzzeilen könnte dieselbe Geometrie in Training und Test bringen. Skalierung, reduzierte Basis und Regressionsgewichte gehören jeweils in den Trainingsanteil. Eine Validierung wählt die Konfiguration. Ein abschließender Test prüft die zuvor festgelegte Entscheidung.
+
+Für die Interpretation zählt auch die Reihenfolge der Forschungsfragen. Wenn bekannte Fehlerfälle eine neue Architektur motivieren, bleibt deren Testwert für einen direkten Vergleich der Vorhersagen nützlich. Eine unabhängige Bestätigung erfordert anschließend neue Fälle. Mehrere Initialisierungen messen die Empfindlichkeit gegenüber dem Netzstart. Eine Variation der Trainingsgeometrien und eine Prüfung auf einer neuen Population beantworten jeweils andere Fragen.

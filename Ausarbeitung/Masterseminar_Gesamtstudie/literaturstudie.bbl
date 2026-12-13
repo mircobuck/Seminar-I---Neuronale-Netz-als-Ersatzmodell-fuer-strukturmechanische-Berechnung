@@ -1,0 +1,203 @@
+\begin{thebibliography}{27}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Paridie et~al.(2022)Paridie, Ene, and Mohamed]{Paridie2022}
+Ahmed~M. Paridie, Nicoleta~M. Ene, and Yasser~S. Mohamed.
+\newblock Using neural networks to predict the effect of the preload location
+  on the natural frequencies of a cantilever beam.
+\newblock \emph{Heliyon}, 8\penalty0 (11):\penalty0 e11242, 2022.
+\newblock \doi{10.1016/j.heliyon.2022.e11242}.
+
+\bibitem[Moukhliss et~al.(2026)Moukhliss, Ezzoubaidi, Ayoub, Amouch, Tikonab,
+  Chajdi, Rahmouni, and Benamar]{Moukhliss2026}
+Anass Moukhliss, Elmahdi Ezzoubaidi, Nassima Ayoub, Abdellah Amouch, Ihsane
+  Tikonab, Mohcine Chajdi, Abdellatif Rahmouni, and Rhali Benamar.
+\newblock Deep neural network-based surrogate modeling for nonlinear vibrations
+  of functionally graded stepped beams informed by a discrete model.
+\newblock \emph{Discover Mechanical Engineering}, 5:\penalty0 8, 2026.
+\newblock \doi{10.1007/s44245-025-00179-3}.
+
+\bibitem[Hornik et~al.(1989)Hornik, Stinchcombe, and White]{Hornik1989}
+Kurt Hornik, Maxwell Stinchcombe, and Halbert White.
+\newblock Multilayer feedforward networks are universal approximators.
+\newblock \emph{Neural Networks}, 2\penalty0 (5):\penalty0 359--366, 1989.
+\newblock \doi{10.1016/0893-6080(89)90020-8}.
+
+\bibitem[Broomhead and Lowe(1988)]{Broomhead1988}
+D.~S. Broomhead and David Lowe.
+\newblock Multivariable functional interpolation and adaptive networks.
+\newblock \emph{Complex Systems}, 2\penalty0 (3):\penalty0 321--355, 1988.
+\newblock URL \url{https://www.complex-systems.com/abstracts/v02_i03_a05/}.
+
+\bibitem[Sirovich(1987)]{Sirovich1987}
+Lawrence Sirovich.
+\newblock Turbulence and the dynamics of coherent structures. {Part I}:
+  Coherent structures.
+\newblock \emph{Quarterly of Applied Mathematics}, 45\penalty0 (3):\penalty0
+  561--571, 1987.
+\newblock \doi{10.1090/qam/910462}.
+
+\bibitem[Guo and Hesthaven(2018)]{Guo2018}
+Mengwu Guo and Jan~S. Hesthaven.
+\newblock Reduced order modeling for nonlinear structural analysis using
+  {Gaussian} process regression.
+\newblock \emph{Computer Methods in Applied Mechanics and Engineering},
+  341:\penalty0 807--826, 2018.
+\newblock \doi{10.1016/j.cma.2018.07.017}.
+
+\bibitem[Salvador et~al.(2021)Salvador, Ded{\`e}, and Manzoni]{Salvador2021}
+Matteo Salvador, Luca Ded{\`e}, and Andrea Manzoni.
+\newblock Non intrusive reduced order modeling of parametrized {PDEs} by kernel
+  {POD} and neural networks.
+\newblock \emph{Computers \& Mathematics with Applications}, 104:\penalty0
+  1--13, 2021.
+\newblock \doi{10.1016/j.camwa.2021.11.001}.
+
+\bibitem[Buckingham(1914)]{Buckingham1914}
+E.~Buckingham.
+\newblock On physically similar systems; illustrations of the use of
+  dimensional equations.
+\newblock \emph{Physical Review}, 4\penalty0 (4):\penalty0 345--376, 1914.
+\newblock \doi{10.1103/PhysRev.4.345}.
+
+\bibitem[Raissi et~al.(2019)Raissi, Perdikaris, and Karniadakis]{Raissi2019}
+M.~Raissi, P.~Perdikaris, and G.~E. Karniadakis.
+\newblock Physics-informed neural networks: A deep learning framework for
+  solving forward and inverse problems involving nonlinear partial differential
+  equations.
+\newblock \emph{Journal of Computational Physics}, 378:\penalty0 686--707,
+  2019.
+\newblock \doi{10.1016/j.jcp.2018.10.045}.
+
+\bibitem[Jaworski and Dowell(2008)]{Jaworski2008}
+J.~W. Jaworski and E.~H. Dowell.
+\newblock Free vibration of a cantilevered beam with multiple steps: Comparison
+  of several theoretical methods with experiment.
+\newblock \emph{Journal of Sound and Vibration}, 312\penalty0 (4--5):\penalty0
+  713--725, 2008.
+\newblock \doi{10.1016/j.jsv.2007.11.010}.
+
+\bibitem[Peherstorfer et~al.(2018)Peherstorfer, Willcox, and
+  Gunzburger]{Peherstorfer2018}
+Benjamin Peherstorfer, Karen Willcox, and Max Gunzburger.
+\newblock Survey of multifidelity methods in uncertainty propagation,
+  inference, and optimization.
+\newblock \emph{{SIAM} Review}, 60\penalty0 (3):\penalty0 550--591, 2018.
+\newblock \doi{10.1137/16M1082469}.
+
+\bibitem[Kennedy and O'Hagan(2000)]{Kennedy2000}
+M.~C. Kennedy and A.~O'Hagan.
+\newblock Predicting the output from a complex computer code when fast
+  approximations are available.
+\newblock \emph{Biometrika}, 87\penalty0 (1):\penalty0 1--13, 2000.
+\newblock \doi{10.1093/biomet/87.1.1}.
+
+\bibitem[Meng and Karniadakis(2020)]{Meng2020}
+Xuhui Meng and George~Em Karniadakis.
+\newblock A composite neural network that learns from multi-fidelity data:
+  Application to function approximation and inverse {PDE} problems.
+\newblock \emph{Journal of Computational Physics}, 401:\penalty0 109020, 2020.
+\newblock \doi{10.1016/j.jcp.2019.109020}.
+
+\bibitem[Fern{\'a}ndez-Godino(2023)]{FernandezGodino2023}
+M.~Giselle Fern{\'a}ndez-Godino.
+\newblock Review of multi-fidelity models.
+\newblock \emph{Advances in Computational Science and Engineering}, 1\penalty0
+  (4):\penalty0 351--400, 2023.
+\newblock \doi{10.3934/acse.2023015}.
+
+\bibitem[Bertrand et~al.(2023)Bertrand, Boffi, and Halim]{Bertrand2023}
+Fleurianne Bertrand, Daniele Boffi, and Abdul Halim.
+\newblock Data-driven reduced order modeling for parametric {PDE} eigenvalue
+  problems using {Gaussian} process regression.
+\newblock \emph{Journal of Computational Physics}, 495:\penalty0 112503, 2023.
+\newblock \doi{10.1016/j.jcp.2023.112503}.
+
+\bibitem[Kim and Kim(2000)]{Kim2000}
+Tae~Soo Kim and Yoon~Young Kim.
+\newblock {MAC}-based mode-tracking in structural topology optimization.
+\newblock \emph{Computers \& Structures}, 74\penalty0 (3):\penalty0 375--383,
+  2000.
+\newblock \doi{10.1016/S0045-7949(99)00056-5}.
+
+\bibitem[Caruana(1997)]{Caruana1997}
+Rich Caruana.
+\newblock Multitask learning.
+\newblock \emph{Machine Learning}, 28:\penalty0 41--75, 1997.
+\newblock \doi{10.1023/A:1007379606734}.
+
+\bibitem[Jacobs et~al.(1991)Jacobs, Jordan, Nowlan, and Hinton]{Jacobs1991}
+Robert~A. Jacobs, Michael~I. Jordan, Steven~J. Nowlan, and Geoffrey~E. Hinton.
+\newblock Adaptive mixtures of local experts.
+\newblock \emph{Neural Computation}, 3\penalty0 (1):\penalty0 79--87, 1991.
+\newblock \doi{10.1162/neco.1991.3.1.79}.
+
+\bibitem[Fletcher(1970)]{Fletcher1970}
+R.~Fletcher.
+\newblock A new approach to variable metric algorithms.
+\newblock \emph{The Computer Journal}, 13\penalty0 (3):\penalty0 317--322,
+  1970.
+\newblock \doi{10.1093/comjnl/13.3.317}.
+
+\bibitem[Hagan and Menhaj(1994)]{Hagan1994}
+Martin~T. Hagan and Mohammad~B. Menhaj.
+\newblock Training feedforward networks with the {Marquardt} algorithm.
+\newblock \emph{IEEE Transactions on Neural Networks}, 5\penalty0 (6):\penalty0
+  989--993, 1994.
+\newblock \doi{10.1109/72.329697}.
+
+\bibitem[Foresee and Hagan(1997)]{Foresee1997}
+F.~Dan Foresee and Martin~T. Hagan.
+\newblock {Gauss-Newton} approximation to {Bayesian} learning.
+\newblock In \emph{Proceedings of the International Conference on Neural
+  Networks}, volume~3, pages 1930--1935. IEEE, 1997.
+\newblock \doi{10.1109/ICNN.1997.614194}.
+
+\bibitem[Kingma and Ba(2015)]{Kingma2015}
+Diederik~P. Kingma and Jimmy Ba.
+\newblock {Adam}: A method for stochastic optimization.
+\newblock In \emph{International Conference on Learning Representations}, 2015.
+\newblock URL \url{https://arxiv.org/abs/1412.6980}.
+
+\bibitem[McKay et~al.(1979)McKay, Beckman, and Conover]{McKay1979}
+M.~D. McKay, R.~J. Beckman, and W.~J. Conover.
+\newblock A comparison of three methods for selecting values of input variables
+  in the analysis of output from a computer code.
+\newblock \emph{Technometrics}, 21\penalty0 (2):\penalty0 239--245, 1979.
+\newblock \doi{10.1080/00401706.1979.10489755}.
+
+\bibitem[Morris and Mitchell(1995)]{Morris1995}
+Max~D. Morris and Toby~J. Mitchell.
+\newblock Exploratory designs for computational experiments.
+\newblock \emph{Journal of Statistical Planning and Inference}, 43\penalty0
+  (3):\penalty0 381--402, 1995.
+\newblock \doi{10.1016/0378-3758(94)00035-T}.
+
+\bibitem[Kaufman and Rousseeuw(1990)]{Kaufman1990}
+Leonard Kaufman and Peter~J. Rousseeuw.
+\newblock Partitioning around medoids (program {PAM}).
+\newblock In \emph{Finding Groups in Data: An Introduction to Cluster
+  Analysis}, pages 68--125. Wiley, 1990.
+\newblock \doi{10.1002/9780470316801.ch2}.
+
+\bibitem[Cawley and Talbot(2010)]{Cawley2010}
+Gavin~C. Cawley and Nicola L.~C. Talbot.
+\newblock On over-fitting in model selection and subsequent selection bias in
+  performance evaluation.
+\newblock \emph{Journal of Machine Learning Research}, 11:\penalty0 2079--2107,
+  2010.
+\newblock URL \url{https://jmlr.org/papers/v11/cawley10a.html}.
+
+\bibitem[Timoshenko(1921)]{Timoshenko1921}
+S.~Timoshenko.
+\newblock On the correction for shear of the differential equation for
+  transverse vibrations of prismatic bars.
+\newblock \emph{Philosophical Magazine, Series 6}, 41\penalty0 (245):\penalty0
+  744--746, 1921.
+\newblock \doi{10.1080/14786442108636264}.
+
+\end{thebibliography}

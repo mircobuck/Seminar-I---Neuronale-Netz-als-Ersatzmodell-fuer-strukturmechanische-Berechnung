@@ -1,4 +1,4 @@
-function subset=subset(train,ids)
+function [subset,idx]=subset(train,ids)
     [found,idx]=ismember(ids,train.caseIds);
     assert(all(found),'study:TrainingIds','Unknown training IDs.');
     subset=train;

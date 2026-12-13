@@ -1,0 +1,25 @@
+\input{satz}
+\renewcommand{\blatt}{Literaturstudie}
+\hypersetup{pdftitle={Neuronale Ersatzmodelle in der Strukturmechanik – Literaturstudie}}
+\begin{document}
+\kopfzeile{TECHNISCHE HOCHSCHULE ULM \quad / \quad ANGEWANDTE MATHEMATIK}
+\vspace*{5mm}
+{\raggedright\sffamily\bfseries\color{Ink}\fontsize{25}{29}\selectfont Neuronale Ersatzmodelle\\in der Strukturmechanik\par}
+\band{Literaturstudie zum Masterseminar I \hfill \stichtag}
+\rahmen
+\subsection*{Leitfrage und Literaturauswahl}
+Wie lässt sich die Zahl aufwendiger dreidimensionaler Berechnungen begrenzen, wenn ein Ersatzmodell Verschiebungsfelder oder Eigenfrequenzen neuer Balken vorhersagen soll? Die Literaturstudie ordnet die im MATLAB-Projekt verglichenen Verfahren ein. Der Schwerpunkt liegt auf der Frage, welche Anteile der mechanischen Antwort sich vor dem Lernen berechnen lassen.
+
+\input{kapitel/recherche}
+\begin{center}
+\includegraphics[width=.90\linewidth]{abbildungen/sprungbalken.pdf}
+\end{center}
+\band{Gestufter Kragträger mit konstanter Breite \(b\). Die Stufe bei \(\alpha L\) ändert die Querschnittshöhe von \(h_1\) auf \(h_2\). Eigene schematische Darstellung.}
+\vfill
+\hinweis{Kernaussage}{Die Zahl der Trainingsbalken ist erst zusammen mit der Zielgröße, dem mechanischen Vorwissen und der geforderten Genauigkeit aussagekräftig.}
+\clearpage
+\input{kapitel/literatur}
+\input{kapitel/training}
+\input{kapitel/transfer}
+\quellen
+\end{document}

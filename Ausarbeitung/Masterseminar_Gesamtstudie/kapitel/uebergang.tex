@@ -1,0 +1,15 @@
+\section{Was sich vom einfachen Balken übertragen lässt}
+
+\diagramm{einfach}{Mittlere relative Fehler in Prozent, logarithmisch aufgetragen. Links steht der Feldfehler bei Interpolation, rechts die Abweichung der sechs Frequenzen. Hauptvergleich vom November.}
+
+\subsection{Wann hilft die reduzierte Basis?}
+
+Bei der statischen Aufgabe ersetzt die POD die Vorhersage von 1\,575 Verschiebungswerten durch wenige Koeffizienten. Dass die POD-GPR schon bei Rang 2 gut abschneidet, spricht für eine kompakte Beschreibung dieser Lastfamilie. Die Ergebnisse bei gleichem Rang zeigen zusätzlich die Bedeutung der Regression. Für die Modalaufgabe behält das beste POD-GPR alle sechs Dimensionen. Sein Vorteil kann in diesem Fall nicht aus der Entfernung von Ausgabedimensionen stammen.
+
+Auch bei den neuronalen Verfahren hängt die Entscheidung vom Ziel ab. Das direkte MLP schlägt beim einfachen Balken das POD-MLP im mittleren Frequenzfehler. In der späteren Studie senkt das ausgewählte 128er-Netz bei 384 Fällen das P95 gegenüber dem 64er-Netz, zugleich steigt der Median.
+
+\subsection{Warum für die Stufe die Zielgröße wechseln?}
+
+Die reine Biegeanalytik weicht bei höheren Frequenzrängen deutlich von der 3D-Lösung ab. Ein Querschnittssprung ändert zudem die Steifigkeit der Biegerichtungen unterschiedlich. Der nächste Versuch kombiniert daher Biegung, Torsion und Längsschwingungen in einem abschnittsweisen Balkenmodell. Das Netz lernt die verbleibende Abweichung zur 3D-FEM.
+
+\hinweis{Vergleichsgrenze}{Am Sprungbalken fehlt bislang ein Vergleich von GPR und MLP auf identischen logarithmischen Korrekturzielen.}

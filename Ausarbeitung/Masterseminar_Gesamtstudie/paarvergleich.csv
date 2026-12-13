@@ -1,0 +1,6 @@
+N,runs,shared_lt_base,experts_lt_base,shared_lt_experts,beams_shared_lt_experts,shared_lt_base384
+24,12,1,5,2,9,0
+48,12,12,12,8,55,1
+96,12,12,12,6,36,9
+192,12,12,12,8,51,12
+384,3,3,3,3,58,3

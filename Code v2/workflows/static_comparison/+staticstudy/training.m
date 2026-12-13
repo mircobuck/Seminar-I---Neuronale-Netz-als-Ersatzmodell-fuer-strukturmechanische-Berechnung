@@ -1,16 +1,12 @@
 function training(~,out,cfg)
     assert(~isfile(fullfile(out,'freeze_manifest.csv')),'study:AlreadyFrozen', ...
         'Training is forbidden after the freeze.');
-    train=surrogate.loadDataset(cfg.paths.training_file);
-    val=staticstudy.reference(out,"train","val");
-    surrogate.validateTrainingSplits(train,val);
+    [train,val,subsets,blocks]=staticstudy.validateReferences(out,cfg);
     selectionFile=fullfile(out,'selections.mat');
     assert(isfile(selectionFile) && strcmp(staticstudy.hash(selectionFile),strtrim(fileread(fullfile(out, ...
         'selections.sha256')))),  'study:SelectionChanged',  'Selection missing or changed.');
     a=load(selectionFile,'selections');
     selections=a.selections;
-    subsets=surrogate.study.nestedTrainingSubsets(train.caseIds,staticstudy.trainingBlocks(train,cfg), ...
-        cfg.training_sizes,  cfg.seeds_selection);
     methods=string(cfg.methods(:)');
     for n=1:numel(cfg.training_sizes)
         repeats=numel(cfg.seeds_selection);
@@ -87,18 +83,17 @@ function training(~,out,cfg)
         folder=fullfile(out,'timing_repeats',sprintf('n%03d_pod_gpr_repeat%d',numel(fullData.caseIds),repeat));
         staticstudy.fitCheckpoint(folder,"pod_gpr",fullData,val,c);
     end
-    [spaceIds,skewIds]=staticstudy.distribution(train,subsets{find(cfg.training_sizes==cfg.tuning_size,1),1},cfg);
+    tuningIds=subsets{cfg.training_sizes==cfg.tuning_size,1};
+    [spaceIds,skewIds]=staticstudy.distribution(train,tuningIds,cfg,blocks);
     save(fullfile(out,'distribution_ids.mat'),'spaceIds','skewIds');
+    designs.space=staticstudy.subset(train,spaceIds);
+    designs.skew=staticstudy.subset(train,skewIds);
     for method=methods
+        c=selections.(method);
+        c.seed=cfg.seed_tuning;
         for kind=["space","skew"]
-            ids=spaceIds;
-            if kind=="skew"
-                ids=skewIds;
-            end
-            c=selections.(method);
-            c.seed=cfg.seed_tuning;
             folder=fullfile(out,'distribution',sprintf('%s_%s',kind,method));
-            staticstudy.fitCheckpoint(folder,method,staticstudy.subset(train,ids),val,c);
+            staticstudy.fitCheckpoint(folder,method,designs.(kind),val,c);
         end
     end
     writelines("training phases completed",fullfile(out,'training.complete'));

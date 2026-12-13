@@ -3,6 +3,7 @@
 # Code v2 stores SHA-256 hashes of source and configuration file bytes.
 # Preserve the original bytes across platforms so provenance remains verifiable.
 "Code v2/**" -text
+"Code v2/experiments/frequency_v1/predictions.csv" filter=lfs diff=lfs merge=lfs -text
 
 *.fig binary
 *.mat binary

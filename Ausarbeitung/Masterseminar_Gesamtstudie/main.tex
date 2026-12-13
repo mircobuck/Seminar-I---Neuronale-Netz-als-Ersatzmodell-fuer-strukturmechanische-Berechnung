@@ -1,0 +1,58 @@
+\input{satz}
+\hypersetup{pdftitle={Neuronale Ersatzmodelle für strukturmechanische Berechnungen},pdfsubject={FEM, Kragbalken, Eigenfrequenzen und Multi-Fidelity-Modelle}}
+\begin{document}
+\thispagestyle{empty}
+\kopfzeile{TECHNISCHE HOCHSCHULE ULM}
+\band{Labor für Strukturmechanik und Akustik}
+\vspace*{14mm}
+\rahmen
+\vspace*{3mm}
+{\sffamily\bfseries\color{Teal}\large Masterseminar I \enspace / \enspace Angewandte Mathematik\par}
+\vspace*{3mm}
+{\sffamily\bfseries\raggedright\fontsize{29}{34}\selectfont\color{Ink}
+Neuronale Ersatzmodelle\\für strukturmechanische\\Berechnungen\par}
+\vspace*{4mm}
+{\sffamily\raggedright\Large\color{Grey}Verschiebungsfelder und Eigenfrequenzen von\\Kragbalken mit und ohne Querschnittssprung\par}
+\vfill
+\includegraphics[width=\linewidth]{abbildungen/sprungbalken.pdf}
+\vfill
+\schwerpunkt{Wie viele FEM-Referenzen braucht ein Netz?}
+\band{Vergleich von direkter Regression, reduzierten Modellen und neuronalen Korrekturen eines mechanischen Balkenmodells}
+\vspace*{6mm}
+\rahmen
+\band{Gesamtstudie \enspace / \enspace MATLAB \hfill Arbeitsstand vom \stichtag}
+\clearpage
+\section*{Kurzfassung}
+Für eine neue Balkengeometrie soll ein Ersatzmodell das statische Verschiebungsfeld oder die sechs niedrigsten Eigenfrequenzen vorhersagen. Die Studie untersucht, wie Datenumfang, Trainingsverfahren und mechanisches Vorwissen diese Vorhersage beeinflussen. Sie verbindet die bisherigen MATLAB-Versuche mit neuen Lernkurven für zwei Netze, die Informationen über die Schwingungsform aus einer eindimensionalen Rechnung erhalten.
+
+Beim Balken mit konstantem Querschnitt erzielt die Kombination aus einer reduzierten Basis und Gaußprozessregression (POD-GPR) die geringsten mittleren Fehler im jeweiligen Hauptvergleich. Sie erreicht im Inneren des Trainingsbereichs 0,55\,\% relativen Feldfehler bei 768 Trainingsfällen und 0,66\,\% Frequenzfehler bei 384 Fällen. Außerhalb des statischen Trainingsbereichs treten trotz eines kleinen Medians einzelne große Fehler auf.
+
+Beim gestuften Balken erreicht das direkte MLP mit 384 Trainingsfällen und BFGS 4,644\,\% mittleren Frequenzfehler. Schon das eindimensionale Balkenmodell liegt bei 0,717\,\%. Lernt das Netz die Abweichung zur dreidimensionalen FEM, sinkt der Fehler auf 0,324\,\%. Vier spezialisierte Experten erreichen 0,208\,\%, ein gemeinsam trainiertes MLP mit Modeninformation erreicht 0,193\,\%. Dieses Netz vertauscht allerdings häufiger benachbarte Frequenzränge.
+
+\hinweis{Ergebnis für das FEM-Budget}{Bei 96 Trainingsbalken liegen beide Varianten mit Modeninformation im Mittel bereits unter dem Fehler des bisherigen Korrekturnetzes mit 384 Balken. Bei 192 Trainingsbalken gelingt das in allen zwölf Läufen je Variante. Die 96 Testbalken waren aus Vorstudien bekannt.}
+\vspace*{1mm}
+\tableofcontents
+\clearpage
+\input{kapitel/auftrag}
+\clearpage
+\input{kapitel/literatur}
+\input{kapitel/training}
+\input{kapitel/transfer}
+\clearpage
+\input{kapitel/statik}
+\input{kapitel/vorversuche}
+\clearpage
+\input{kapitel/modal}
+\clearpage
+\input{kapitel/uebergang}
+\clearpage
+\input{kapitel/sprung}
+\clearpage
+\input{kapitel/experten}
+\clearpage
+\input{kapitel/fazit}
+\clearpage
+\appendix
+\input{kapitel/nachweis}
+\quellen
+\end{document}

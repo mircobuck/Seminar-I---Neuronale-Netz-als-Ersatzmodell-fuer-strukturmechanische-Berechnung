@@ -1,0 +1,141 @@
+\section{Statischer Kragbalken mit konstantem Querschnitt}
+\label{sec:statik}
+
+\subsection{Lastfall und Prüfung der FEM-Referenz}
+
+Wie genau lässt sich aus sechs Eingaben ein dreidimensionales Verschiebungsfeld
+rekonstruieren? Der erste Versuch betrachtet einen links eingespannten Balken
+mit rechteckigem Querschnitt. Auf die freie Stirnfläche wirkt die gleichmäßige
+Flächenlast $F_z/(bh)$ in $z$-Richtung. Im Trainingsbereich variieren die Länge
+$L$ von 0,6 bis 1,2~m, die Breite $b$ von 60 bis 100~mm und die Höhe $h$ von
+80 bis 140~mm. Der Elastizitätsmodul liegt zwischen 70 und 210~GPa, die
+Querkontraktionszahl zwischen 0,25 und 0,35. Die nach unten gerichtete Kraft
+hat einen Betrag von 100 bis 1000~N.
+
+Die linearelastische FEM verwendet quadratische Elemente mit maximaler
+Kantenlänge $\min(b,h)/3$. Für jede Geometrie werden die Verschiebungen auf
+ein normiertes Gitter mit $21\times5\times5$ Punkten interpoliert. Jeder
+Ausgabeindex bezeichnet dadurch dieselbe relative Position im Balken. Die
+drei Komponenten ergeben zusammen 1575 Zielwerte. Die bekannte Verschiebung
+an der Einspannung wird auf null gesetzt. Der Löser prüft das Vorzeichen der
+Spitzendurchbiegung und begrenzt den zulässigen maximalen Verschiebungsbetrag
+auf dem Gitter auf weniger als zwei Prozent der Balkenlänge.
+
+Eine frühere Referenzprüfung verglich die Durchbiegung an 21 Punkten der
+Mittelachse mit zwei Balkentheorien. Sie umfasste zunächst 384 Trainingsfälle
+und später weitere 384 Trainingsfälle sowie die damaligen 12 Validierungs-
+und 64 Testfälle. Über diese 844 Balken betrug der Median der auf den
+Effektivwert der jeweiligen analytischen Kurve bezogenen RMS-Abweichung
+bei Euler--Bernoulli 0,435\,\% und bei Timoshenko 0,935\,\%. Beim 95.~Perzentil
+(P95) kehrte sich die Reihenfolge mit 1,882\,\% und 1,644\,\% um. Die
+Schubkorrektur verbesserte somit vor allem die Übereinstimmung im oberen
+Bereich der Fehlerverteilung.
+
+Diese Prüfung erfasst nur einen Ausschnitt des Feldes. Ergänzend wurde bei
+drei ausgewählten Trainingsbalken das FEM-Netz verfeinert. Beim Wechsel des
+Netzdivisors von 3 auf 4 änderte sich das gewichtete Feld um 0,026 bis
+0,047\,\%, von 4 auf 6 um 0,024 bis 0,044\,\%. Die kleinen Änderungen stützen
+die verwendete Auflösung für diese Fälle. Für den gesamten Parameterraum
+lässt sich daraus keine Fehlerschranke ableiten.
+
+\subsection{Modellwahl und Vorhersage des Verschiebungsfeldes}
+
+Der Vergleich vom 24.~November 2026 nutzt vorhandene FEM-Daten. Er trennt
+768 Trainingsfälle, 128 Validierungsfälle, 256 Interpolationsfälle und
+128 Extrapolationsfälle. Die beiden letztgenannten Gruppen waren aus früheren
+Läufen bereits bekannt. Für die Extrapolation liegt jeweils ein Parameter um
+5 bis 10\,\% seiner Intervallbreite außerhalb einer Grenze. Die anderen fünf
+bleiben im vorgesehenen Bereich. Damit prüft der Versuch gezielte
+Grenzüberschreitungen in jeweils einer Richtung.
+
+Als Fehler eines Balkens dient der Quotient
+$\|\widehat{\mathbf{u}}-\mathbf{u}_{\mathrm{FEM}}\|_W/
+\|\mathbf{u}_{\mathrm{FEM}}\|_W$. Die Gewichte entsprechen der
+dreidimensionalen Trapezregel auf dem normierten Gitter und gelten für
+alle drei Komponenten. Jeder Balken geht mit demselben Gewicht in den
+mittleren relativen Fehler ein. Selbst eine große relative Abweichung
+kann bei schwach belasteten Balken einer kleinen absoluten Abweichung
+entsprechen.
+
+Bei 384 Trainingsfällen entschied der mittlere Validierungsfehler über
+16 MLP-, 24 RBF-, 12 POD-MLP- und 24 POD-GPR-Konfigurationen. Für die
+beiden besten neuronalen Kandidaten je Familie wurden drei Initialisierungen
+verglichen. Die Auswahl ergab ein MLP mit drei Schichten zu je 128 Neuronen,
+ein RBF-Modell mit 64 Zentren, ein POD-MLP mit Rang 2 und ein POD-GPR mit
+Rang 15 und Matérn-$5/2$-Kern. Die gewählten Einstellungen blieben über
+die Trainingsgrößen hinweg fest.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Relative Feldfehler in Prozent bei 768 Trainingsfällen. Die Kennzahlen
+der neuronalen Modelle sind Mittelwerte über drei Initialisierungen.}
+\label{tab:statik_feld}
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{Interpolation} & \multicolumn{3}{c}{Extrapolation} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Modell & Mittel & Median & P95 & Mittel & Median & P95 \\
+\midrule
+MLP     & 4,64 & 2,59 & 14,78 & 16,24 & 3,98 & 50,74 \\
+RBF     & 7,41 & 4,35 & 22,57 & 32,67 & 7,19 & 102,03 \\
+POD-MLP & 4,78 & 3,05 & 15,73 & 13,74 & 4,68 & 47,82 \\
+POD-GPR & 0,55 & 0,23 &  2,20 &  3,85 & 0,77 & 15,85 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+POD-GPR erzielt in beiden Gruppen die kleinsten Fehler
+(Tabelle~\ref{tab:statik_feld}). Sein mittlerer Interpolationsfehler sinkt
+bei 48, 96, 192, 384 und 768 Trainingsfällen von 29,31 über 7,72, 2,69
+und 1,25 auf 0,55\,\%. Unterhalb von 768 Fällen beruhen diese Werte auf
+drei verschachtelten, zwischen den beiden Trainingsblöcken ausgeglichenen
+Auswahlen. Bei 768 Fällen liegt für POD-GPR nur eine eindeutige
+Trainingsmenge mit deterministischer Anpassung vor. Außerhalb des
+Parameterbereichs erreicht der größte beobachtete Fehler dieses Modells
+88,55\,\%. Der Median von 0,77\,\% beschreibt dieses Risiko nur unzureichend.
+
+Wie viel des Vorsprungs erklärt die Wahl des POD-Ranges? Bei gleicher
+Trainingsmenge und Rang 2 beträgt der mittlere Interpolationsfehler im
+kontrollierten Vergleich 0,56\,\% für POD-GPR und 5,02\,\% für POD-MLP
+(Initialisierung 42). Bei Rang 15 ergeben sich 0,55 und 3,06\,\%. Die
+zusätzlichen Koeffizienten helfen hier vor allem dem neuronalen Modell.
+Der Abstand zwischen den Regressionsverfahren bleibt bei gleichem Rang
+bestehen. Die Kontrollläufe dienen der Einordnung und ändern die anhand
+der Validierung getroffene Auswahl nicht.
+
+\subsection{Zeitaufwand bei wiederholter Nutzung}
+
+Für zwölf festgelegte Interpolationsfälle wurden nach einem Aufwärmlauf
+je zwei serielle FEM-Lösungen und 30 Vorhersagen je geladenem Modell
+gemessen. Der Median der fallweisen FEM-Mediane beträgt 2,396~s. Die
+Vorhersage umfasst auch Transformationen und gegebenenfalls die
+Feldrekonstruktion. Tabelle~\ref{tab:statik_zeit} verwendet die Modelle
+mit Initialisierung 42 und die entsprechend gemessenen Anpassungszeiten.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Statische Einzelanfragen bei vorhandenen FEM-Daten. Die beiden
+rechten Spalten geben die Anzahl neuer Balken bis zur Zeitersparnis an.}
+\label{tab:statik_zeit}
+\begin{tabular}{lrrrr}
+\toprule
+Modell & Fit (s) & Vorhersage (ms) & Nur Fit & Fit und Suche \\
+\midrule
+MLP     &  47,81 & 9,66 &  21 & 282 \\
+RBF     &  39,61 & 9,96 &  17 & 343 \\
+POD-MLP &  36,74 & 9,24 &  16 & 161 \\
+POD-GPR & 322,58 & 7,19 & 136 & 655 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Die Schwelle ergibt sich aus der Vorlaufzeit geteilt durch die eingesparte
+Zeit je Einzelanfrage, aufgerundet auf ganze Fälle. Für POD-GPR steigt sie
+durch 1241~s Suchaufwand von 136 auf 655 Anfragen. Die Rechnung setzt
+vorhandene Referenzdaten voraus und lässt das Laden des Modells außer
+Ansatz. Allein für die Erzeugung der 768 Trainingsfelder weist das
+historische Protokoll rund 1633~s Löserzeit aus. Wer diese Felder erst
+berechnen muss, hat daher einen erheblich höheren Vorlauf. Die Zeiten
+gelten für die gemessene Fallauswahl und die verwendete Rechenumgebung.

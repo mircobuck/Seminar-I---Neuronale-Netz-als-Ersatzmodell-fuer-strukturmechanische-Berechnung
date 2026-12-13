@@ -1,0 +1,2 @@
+design,GroupCount,mean_mapePct,mean_p95Pct,mean_allSixWithin1Pct,mean_strongPct,mean_mediumPct,mean_weakPct,std_mapePct,max_maxPct
+KMedoids96,12,0.47588411335071,1.48849354484732,55.1944444444444,0.676026557993757,0.418692785811456,0.332932996246917,0.024463164831933,6.61397076051854

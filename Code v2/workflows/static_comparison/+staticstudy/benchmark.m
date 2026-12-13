@@ -8,8 +8,21 @@ function benchmark(~,out,cfg)
     if isfile(complete)
         assert(strcmp(staticstudy.hash(complete),strtrim(fileread(complete+".sha256"))), ...
             'study:BenchmarkChanged',  'Benchmark result changed.');
-        return
+        % Measurements are usable even if table export was interrupted.
+        if isfile(fullfile(folder,'benchmark.complete'))
+            return
+        end
+        results=load(complete);
+    else
+        results=measure(folder,out,cfg);
+        save(complete,'-struct','results');
+        writelines(string(staticstudy.hash(complete)),complete+".sha256");
     end
+    writeTables(folder,out,cfg,results);
+    writelines("complete",fullfile(folder,'benchmark.complete'));
+end
+
+function results=measure(folder,out,cfg)
     data=staticstudy.loadReference(out,"interpolation");
     indices=cfg.benchmark_indices;
     X=data.inputParameters(indices,:);
@@ -54,14 +67,13 @@ function benchmark(~,out,cfg)
     single=nan(count,repetitions,numel(methods));
     batch=nan(repetitions,numel(methods));
     loadTimes=nan(numel(methods),1);
+    request=struct('inputParameters',X,'parameterNames',data.parameterNames, ...
+        'parameterUnits',data.parameterUnits,'caseIds',ids);
     for m=1:numel(methods)
-        file=fullfile(out,'runs',sprintf('n%03d_rep1_%s_seed%d',max(cfg.training_sizes),methods(m), ...
-            cfg.seed_tuning),'model.mat');
+        file=fullfile(mainFit(out,cfg,methods(m)),'model.mat');
         timer=tic;
         model=surrogate.loadModel(file);
         loadTimes(m)=toc(timer);
-        request=struct('inputParameters',X,'parameterNames',data.parameterNames,  'parameterUnits', ...
-            data.parameterUnits,  'caseIds',  ids);
         one=request;
         one.inputParameters=X(1,:);
         one.caseIds=ids(1);
@@ -81,42 +93,41 @@ function benchmark(~,out,cfg)
         end
         save(fullfile(folder,'surrogate_partial.mat'),'single','batch','loadTimes','methods','ids');
     end
-    save(complete,'meta','femTimes','femInternal','single','batch','loadTimes','methods','ids');
-    writelines(string(staticstudy.hash(complete)),complete+".sha256");
-    writeTables(folder,out,cfg,femTimes,femInternal,single,batch,loadTimes,ids,methods);
-    writelines("complete",fullfile(folder,'benchmark.complete'));
+    results=struct('meta',meta,'femTimes',femTimes,'femInternal',femInternal, ...
+        'single',single,'batch',batch,'loadTimes',loadTimes,'methods',methods,'ids',ids);
 end
 
-function writeTables(folder,out,cfg,femTimes,femInternal,single,batch,loadTimes,ids,methods)
+function writeTables(folder,out,cfg,r)
+    ids=r.ids;
+    methods=r.methods;
     % Keep within-case timing repetitions separate from between-case variation.
     count=numel(ids);
-    [caseRow,repeat]=ndgrid(1:count,1:size(femTimes,2));
-    raw=table(ids(caseRow(:)),repeat(:),femTimes(:),femInternal(:),  'VariableNames',  {'CaseId','Repeat', ...
+    [caseRow,repeat]=ndgrid(1:count,1:size(r.femTimes,2));
+    raw=table(ids(caseRow(:)),repeat(:),r.femTimes(:),r.femInternal(:),  'VariableNames',  {'CaseId','Repeat', ...
         'PublicSeconds','InternalSolverSeconds'});
     writetable(raw,fullfile(folder,'fem_raw.csv'));
     summary=table;
     surrogateRaw=table;
     scenarios=table;
-    femCaseMedian=median(femTimes,2);
+    femCaseMedian=median(r.femTimes,2);
     femSingle=median(femCaseMedian);
     femBatch=sum(femCaseMedian);
     for m=1:numel(methods)
         method=methods(m);
-        caseMedians=median(single(:,:,m),2);
+        caseMedians=median(r.single(:,:,m),2);
         singleMedian=median(caseMedians);
         singleBetweenCaseIqr=iqr(caseMedians);
-        batchMedian=median(batch(:,m));
-        batchIqr=iqr(batch(:,m));
-        loadSeconds=loadTimes(m);
+        batchMedian=median(r.batch(:,m));
+        batchIqr=iqr(r.batch(:,m));
+        loadSeconds=r.loadTimes(m);
         femBetweenCaseIqr=iqr(femCaseMedian);
         summary=[summary;table(method,femSingle,femBetweenCaseIqr,femBatch,singleMedian,  singleBetweenCaseIqr, ... %#ok<AGROW>
             batchMedian,  batchIqr,  loadSeconds)];
-        [caseRow,repeat]=ndgrid(1:count,1:size(single,2));
-        times=single(:,:,m);
+        [caseRow,repeat]=ndgrid(1:count,1:size(r.single,2));
+        times=r.single(:,:,m);
         surrogateRaw=[surrogateRaw;table(repmat(method,numel(times),1),ids(caseRow(:)),repeat(:),times(:), ... %#ok<AGROW>
             'VariableNames',  {'Method','CaseId','Repeat','Seconds'})];
-        fitFile=fullfile(out,'runs',sprintf('n%03d_rep1_%s_seed%d',max(cfg.training_sizes),method, ...
-            cfg.seed_tuning),'result.mat');
+        fitFile=fullfile(mainFit(out,cfg,method),'result.mat');
         a=load(fitFile,'result');
         fitSeconds=a.result.fitSeconds;
         sessions=readtable(fullfile(out,'tuning',method,'search_sessions.csv'));
@@ -130,7 +141,7 @@ function writeTables(folder,out,cfg,femTimes,femInternal,single,batch,loadTimes,
     end
     writetable(summary,fullfile(folder,'summary.csv'));
     writetable(surrogateRaw,fullfile(folder,'surrogate_raw.csv'));
-    writetable(array2table(batch,'VariableNames',cellstr(methods)),fullfile(folder,'batch_raw.csv'));
+    writetable(array2table(r.batch,'VariableNames',cellstr(methods)),fullfile(folder,'batch_raw.csv'));
     writetable(scenarios,fullfile(folder,'break_even.csv'));
     writelines(["# Bedingter FEM-/Surrogatbenchmark"; "";  "Neue serielle Messungen, ein Warm-up, vorab konfigurierte Fallpositionen und Wiederholungen.";  "FEM: vollstaendiger solve_case inklusive Netz, Loesung, Interpolation und Spitzenpruefung.";  "Surrogat: oeffentliches predictModel inklusive Transformation und POD-Rekonstruktion.";  "Einzelfall: Median der fallweisen Mediane. Batch-FEM: Summe der fallweisen Mediane.";  "Break-even: ceil(Offlinekosten/(FEMzeit-Surrogatzeit)); nur positiver Nenner.";  "Offlinekosten sind neue Fit-Zeit des Hauptmodells, optional neue aeussere Familiensuche.";  "Vorhandene Referenzdaten werden als verfuegbar angenommen; historische Erzeugungskosten sind separat.";  "Laden/Speichern, Qualitaetssicherung, Wiederholungsstudien und kuenftige Updates sind nicht in diesen Szenarien enthalten.";  "Keine allgemeine Wirtschaftlichkeit oder Genauigkeitsgarantie; keine neue Modellauswahl."],  fullfile(folder,'BENCHMARK.md'));
 end
@@ -140,4 +151,9 @@ function count=breakEven(cost,saving)
     if saving>0
         count=ceil(cost/saving);
     end
+end
+
+function folder=mainFit(out,cfg,method)
+    folder=fullfile(out,'runs',sprintf('n%03d_rep1_%s_seed%d', ...
+        max(cfg.training_sizes),method,cfg.seed_tuning));
 end

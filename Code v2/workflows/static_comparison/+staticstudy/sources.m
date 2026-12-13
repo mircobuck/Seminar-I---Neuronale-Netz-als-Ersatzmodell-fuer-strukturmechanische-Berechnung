@@ -1,4 +1,4 @@
-function manifest = sources(root,cfg)
+function manifest = sources(root,cfg,frozen)
     %sources Bind active code, scientific/local configuration, and input files.
     paths = string({fullfile(root,'runStaticStudy.m'); fullfile(root,'setupProject.m');  fullfile(root, ...
         'loadFemDataset.m');  cfg.config_file;  cfg.local_file;  cfg.paths.training_file;  fullfile(fileparts(cfg.paths.training_file),'design.csv');  cfg.paths.training_blocks});
@@ -24,6 +24,13 @@ function manifest = sources(root,cfg)
         end
     end
     paths=sort(unique(paths));
+    % Reuse hashes verified at this boundary, but still detect new or removed sources.
+    if nargin>2 && ~isempty(frozen)
+        [found,idx]=ismember(paths,frozen.Path);
+        assert(all(found),'study:SourceChanged','A source or input is absent from the freeze.');
+        manifest=frozen(idx,:);
+        return
+    end
     hashes=strings(size(paths));
     for k=1:numel(paths)
         hashes(k)=string(staticstudy.hash(paths(k)));

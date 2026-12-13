@@ -1,0 +1,132 @@
+\section{Lernkurven mit physikalischer Modeninformation}
+\label{sec:experten}
+
+\subsection{Gemeinsames Netz oder vier Experten?}
+
+Für jeden Rang liefert die 1D-Rechnung eine Familie und eine Nummer innerhalb dieser Familie. So steht Bz2 für die zweite Biegeschwingung der Familie Bz. Neben den beiden Biegefamilien By und Bz gibt es Torsion (T) und Längsschwingung (A). Die Angaben sind schon vor einer 3D-Rechnung verfügbar. Das Lernziel bleibt der Logarithmus des Quotienten der 3D- und 1D-Frequenzen \emph{am selben Rang}.
+
+\begin{table}[H]\centering\small
+\caption{Architekturen einschließlich Bias. Die drei Ansätze verwenden eine Tanh-Schicht und lineare Ausgaben. Die vier Experten bilden zusammen ein einziges Vorhersageverfahren.}
+\begin{tabularx}{\linewidth}{@{}lYrr@{}}
+\toprule
+Modell & Eingaben neben den fünf Grundgrößen & Aufbau & Parameter\\
+\midrule
+Rang-MLP & Keine & \(5\!-\!12\!-\!6\) & 150\\
+Moden-MLP & Nummer 2 oder 3, Familie Bz, T oder A als fünf Indikatoren & \(10\!-\!12\!-\!1\) & 145\\
+\midrule
+Experte By & Nummer 2 oder 3 & \(7\!-\!6\!-\!1\) & 55\\
+Experte Bz & Nummer 2 oder 3 & \(7\!-\!6\!-\!1\) & 55\\
+Experte T & Nummer 2 & \(6\!-\!3\!-\!1\) & 25\\
+Experte A & Keine & \(5\!-\!2\!-\!1\) & 15\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Das gemeinsame \emph{Moden-MLP} wird mit einer Zeile pro Frequenz trainiert. By und die erste Schwingung sind die Referenzkategorien der binären Indikatoren. Bei der \emph{Mixture of Experts} wählt die 1D-Familie für jede Frequenz genau ein Teilnetz. Diese feste physikalische Zuordnung braucht kein trainiertes Auswahlmodell. Die Experten besitzen zusammen 150 Parameter. Die Modelle sind damit ähnlich groß, unterscheiden sich aber in der Verteilung der Gewichte und im Aufwand pro Vorhersage.
+
+\subsection{Gleiche Daten und gleiche Zielfunktion}
+
+Die Standardisierung der fünf kontinuierlichen Eingaben und der Log-Korrekturen je Rang wird für jede Trainingsauswahl neu bestimmt. Die Indikatoren bleiben binär. Mit standardisierten Zielgrößen \(z_{ik}\), Parametern \(w\) einschließlich Bias und \(N\) Trainingsbalken lautet die Zielfunktion
+\[
+  \mathcal L(w)=\frac{1}{2N}\sum_{i=1}^{N}\sum_{k=1}^{6}
+        (\widehat z_{ik}-z_{ik})^2 + \frac{0{,}001}{2}\,\|w\|_2^2.
+\]
+Jeder Experte erhält nur die Summe seiner Fälle, aber denselben Nenner \(N\). Die Summe der vier Teilziele hat damit dieselbe Form. BFGS arbeitet mit analytischem Gradienten, maximal 2\,500 Iterationen und 7\,500 Funktionsauswertungen. Die Starts 42, 43 und 44 werden für die vier Experten um 0, 1\,000, 2\,000 und 3\,000 verschoben. Bei unterschiedlichen Architekturen erzeugt dieselbe Startnummer unterschiedliche Gewichte.
+
+\clearpage
+\subsection{Direkter Vergleich über fünf Trainingsgrößen}
+
+Vier verschachtelte Auswahlen je Stufe beginnen bei den IDs 1, 97, 193 und 289. Nach ID 384 folgt ID 1. Bis 96 sind die Mengen einer Stufe disjunkt. Bei 192 kommt jeder Balken zweimal vor, bei 384 gibt es nur eine Menge. Mit drei Starts ergeben sich 51 Kombinationen. Alle 306 Netze (je zwei MLP und vier Experten) erreichten den MATLAB-Optimierungsstatus 1.
+
+\diagramm{Lernkurven}{Lernkurven für 96 Testbalken. Die Punkte sind zur besseren Lesbarkeit leicht versetzt. Bei 384 variiert nur die Initialisierung.}
+
+Mit 24 Balken liegt selbst das beste der drei Netze hinter der linearen Korrektur mit 0,598\,\%. Die Laufmittel streuen stark. Der axiale Experte sieht je Auswahl nur drei bis fünf Beispiele.
+
+Ab 48 Balken schlagen beide Varianten das Rang-MLP in allen 39 gepaarten Läufen. Das gemeinsame Netz gewinnt gegen die Experten bei 48 und 192 je acht von zwölf Vergleichen, bei 96 sechs von zwölf und bei 384 alle drei.
+
+\clearpage
+\subsection{Wie viele FEM-Balken sind ausreichend?}
+
+Je Lauf entstehen \(96\times6=576\) Fehler \(e_{ik}=100\,|\widehat f_{ik}/f^{\rm 3D}_{ik}-1|\). Die MAPE mittelt diese Werte. Das P95 ist der 548.~kleinste Wert. Erst danach wird über die Läufe gemittelt. Das Maximum umfasst alle Vorhersagen einer Stufe und eines Verfahrens. Die Rangprüfung zählt einen Balken einmal, sobald eine vorhergesagte Frequenz unter der vorhergehenden liegt. Keine Vorhersage wurde nachträglich sortiert.
+
+\begin{table}[H]\centering\small
+\caption{Fehler in Prozent. Die Spanne beschreibt die Laufmittel. Die letzten Spalten zählen im Mittel Balken von 96, bei denen alle sechs Fehler höchstens 1\,\% betragen bzw. mindestens eine Rangvertauschung auftritt. Fett steht jeweils die kleinste MAPE der drei Netze.}
+\label{tab:kurve}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrrrr@{}}
+\toprule
+\(N\) & Modell & MAPE & Spanne & P95 & Max. & Alle sechs & Tausch\\
+\midrule
+\csname @@input\endcsname kapitel/kurvendaten.tex 
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Zielwert des bisherigen Netzes.} Mit 96 Trainingsbalken unterbieten die Experten in elf von zwölf Läufen und das Moden-MLP in neun von zwölf Läufen die mittlere MAPE des Rang-MLP mit 384 Fällen. Beide Mittelwerte sind besser, obwohl je Fit nur ein Viertel der Referenzen verwendet wird. Der größte Einzelfehler liegt bei beiden noch über dem des Rang-MLP mit 384 Fällen. Bei 192 Balken unterschreiten erstmals alle zwölf Läufe beider Verfahren den genannten MAPE-Vergleichswert.
+
+\textbf{Ziel P95 unter einem Prozent.} Bei 96 Trainingsbalken erreichen das neun Expertenläufe und acht Läufe des Moden-MLP. Bei 192 sind es elf bzw. zwölf. Das Moden-MLP bei 192 ist damit der erste untersuchte Punkt, der diese Anforderung in jedem Lauf erfüllt. Beim vollständigen Datensatz fällt seine MAPE nochmals um 0,024 Prozentpunkte. Für diese Aussagen waren die Fehlerschwellen Auswertungshilfen. Es wurden weder Zwischenstufen untersucht noch garantierte Mindestgrößen ermittelt.
+
+\clearpage
+\subsection{Wo verbleiben die Fehler?}
+
+\diagramm{fehler}{Fehler je Testbalken bei 384 Trainingsfällen. Jeder Punkt mittelt sechs Ränge und drei Starts. An einer horizontalen Position stehen die drei Modelle für dieselbe Geometrie.}
+
+Das Moden-MLP und die Experten unterbieten das Rang-MLP jeweils bei 78 von 96 Balken. Im direkten Vergleich gewinnt das Moden-MLP bei 58, die Experten bei 38 Balken. Beim größten Einzelfehler des Moden-MLP (Balken 404, Rang 5, Start 42) stehen 884,08~Hz einer FEM-Referenz von 865,25~Hz gegenüber. Der Wert des verfeinerten Netzes liegt bei 864,05~Hz. Die Netzverfeinerung erklärt diese Abweichung daher nicht.
+
+\begin{table}[H]\centering\small
+\caption{MAPE in Prozent bei 384 Trainingsbalken nach Familie der 1D-Lösung. Die Spalten Training und Test zählen Frequenzzeilen.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Familie & Training & Test & Rang-MLP & Experten & Moden-MLP\\
+\midrule
+Biegung By & 947 & 236 & 0,263 & \best{0,153} & 0,183\\
+Biegung Bz & 918 & 232 & 0,341 & 0,278 & \best{0,212}\\
+Torsion T & 377 & 93 & 0,388 & 0,162 & \best{0,154}\\
+Längsschwingung A & 62 & 15 & 0,628 & \best{0,293} & 0,300\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Die 2\,304 Trainingszeilen repräsentieren 384 Geometrien. T2 tritt im vollständigen Training nur einmal und im Test nie auf. Ein Qualitätsurteil für T2 ist damit ausgeschlossen. Bei den elf Testbalken mit T1 auf Rang 4 sinkt der Fehler dieses Rangs von 1,369\,\% auf 0,280\,\% bei den Experten und 0,437\,\% beim Moden-MLP. Diese Gruppe wurde wegen auffälliger Testfehler ausgewählt. Der Befund ist explorativ.
+
+Bei starken Sprüngen erreicht das Moden-MLP 0,250\,\% MAPE, bei mittleren 0,161\,\% und bei schwachen 0,169\,\%. Gleichzeitig vertauscht es bei den drei Starts an fünf, sechs und sechs Balken Ränge. Bei den Experten sind es drei, drei und vier und beim Rang-MLP jeweils zwei. Der mediane FEM-Abstand der vertauschten Nachbarränge beim Moden-MLP beträgt 0,202\,\% der kleineren Frequenz. Die Modenidentität lässt sich allein aus der kleinen Frequenzdifferenz nicht ableiten.
+
+\clearpage
+\subsection{Wie stabil ist der Vorsprung?}
+
+Eine frühere vierfache Kreuzvalidierung zerlegte ausschließlich den Trainingspool in vier zusammenhängende Gruppen mit je 96 Balken. Für jeden Durchgang wurden Skalierung und Modelle auf den übrigen 288 Fällen neu angepasst. Jede Geometrie lieferte genau einmal Validierungsfehler. Alle drei Netzstarts gingen in den jeweiligen Mittelwert ein.
+
+\begin{table}[H]\centering\small
+\caption{Kreuzvalidierung auf den 384 Trainingsbalken. Die vier Gruppenspalten zeigen MAPE in Prozent, die letzten beiden Spalten Mittelwerte über die vier Durchgänge.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Modell & Gruppe 1 & Gruppe 2 & Gruppe 3 & Gruppe 4 & MAPE & P95\\
+\midrule
+Rang-MLP & 0,364 & 0,329 & 0,343 & 0,344 & 0,345 & 1,144\\
+Vier Experten & 0,213 & 0,203 & 0,238 & 0,210 & 0,216 & 0,697\\
+Moden-MLP & 0,191 & 0,202 & 0,217 & 0,214 & \best{0,206} & 0,615\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Beide Varianten mit Modeninformation schneiden in allen vier Gruppen besser ab als das Rang-MLP. Das gemeinsame Modell liegt dreimal vorn. Die vierte Gruppe zeigt, wie klein der Abstand zu den Experten sein kann. Die Trainingsanteile überlappen sich. Vier Durchgänge liefern daher keine vier unabhängigen Wiederholungen der gesamten Studie.
+
+\subsection{Empfindlichkeit gegenüber den Testgeometrien}
+
+Für eine ergänzende Bootstrap-Auswertung wird je Modell und Trainingsgröße zunächst der Fehler jedes Testbalkens über seine sechs Ränge und alle Läufe gemittelt. Anschließend werden innerhalb jeder Sprunggruppe 32 Balken mit Zurücklegen gezogen. Alle drei Modelle bekommen dieselben gezogenen IDs. Die Differenz ihrer Mittelwerte wird für 10\,000 solcher Stichproben berechnet. Dadurch bleiben die Abhängigkeiten der sechs Frequenzen eines Balkens erhalten.
+
+\begin{table}[H]\centering\small
+\caption{Moden-MLP minus vier Experten in Prozentpunkten. Negative Werte begünstigen das gemeinsame Netz. Die äußeren Spalten des Intervalls sind empirische Bootstrap-Quantile.}
+\begin{tabular*}{.90\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+\(N\) & Beobachtete Differenz & 2,5\,\%-Quantil & 97,5\,\%-Quantil\\
+\midrule
+24 & \(+0{,}1760\) & \(+0{,}1453\) & \(+0{,}2079\)\\
+48 & \(-0{,}0251\) & \(-0{,}0429\) & \(-0{,}0077\)\\
+96 & \(+0{,}0082\) & \(-0{,}0045\) & \(+0{,}0193\)\\
+192 & \(-0{,}0063\) & \(-0{,}0162\) & \(+0{,}0034\)\\
+384 & \(-0{,}0154\) & \(-0{,}0289\) & \(-0{,}0026\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Bei 96 und 192 Balken enthält der mittlere 95\,\%-Bereich der Differenzen die Null. Bei 384 liegt er auf der Seite des gemeinsamen Netzes. Das Verfahren hält trainierte Modelle und Gruppenanteile fest. Es bildet weder die Zufälligkeit eines neuen Versuchsplans noch die Entwicklung der Modelle nach Einsicht in frühere Testfehler ab. Insbesondere stellt die Wiederziehung aus dem Latin Hypercube keine Neuerzeugung eines gleichartig geschichteten Entwurfs dar. Die Intervalle dienen der Sensitivitätsanalyse.

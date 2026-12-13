@@ -1,0 +1,103 @@
+\section{Sprungbalken und Multi-Fidelity-Modelle}
+\label{sec:sprung}
+\subsection{Mechanik und Versuchsraum}
+
+Der Rechteckbalken ist bei \(x=0\) auf der ganzen Stirnfläche eingespannt und sonst frei. Die Breite bleibt konstant. Bei \(x=\alpha L\) verringert sich die Höhe symmetrisch zur Mittelachse auf \(h_2=rh_1\). Betrachtet werden freie, ungedämpfte Schwingungen bei isotroper linearer Elastizität ohne Vorspannung. Die Materialparameter variieren unabhängig. Die Kombinationen bilden keine konkrete Werkstoffliste ab.
+
+\begin{center}
+\includegraphics[width=.79\linewidth]{abbildungen/sprungbalken.pdf}
+\end{center}
+\begin{table}[H]
+\centering\small
+\caption{Bereiche der acht Eingaben. Die Skizze darüber illustriert die Geometrie, das eingezeichnete Raster dient der Orientierung.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll ll@{}}
+\toprule
+Größe & Bereich & Größe & Bereich\\
+\midrule
+Länge \(L\) & 0,60--1,20 m & Stufenlage \(\alpha\) & 0,10--0,90\\
+Breite \(b\) & 60--100 mm & E-Modul \(E\) & 70--210 GPa\\
+Höhe \(h_1\) & 80--140 mm & Querkontraktionszahl \(\nu\) & 0,25--0,35\\
+Verhältnis \(r\) & 0,30--0,95 & Dichte \(\rho\) & 2\,700--8\,900 kg/m\(^3\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{3D-Referenz.} Die beiden Teilkörper sind mit konformen quadratischen Hexaedern mit je 27 Knoten vernetzt. Die Zielgröße der Elemente beträgt \(\min(b,h_1)/3\). Über die kleinere Höhe liegen mindestens zwei Elemente. Einspannung und Stufe werden lokal feiner aufgelöst. Die sechs kleinsten Eigenwerte der Steifigkeits- und konsistenten Massenmatrix liefern die Referenzfrequenzen. Vier Kontrollen mit Zielgröße \(\min(b,h_1)/5\) ergaben Änderungen bis 0,348\,\% gegenüber dem feineren Netz. Geprüft wurden je ein Fall pro Sprunggruppe und der auffälligste Fehler des bisherigen Korrekturnetzes. Der Ersatzmodellfehler bezieht sich auf das Grundnetz. Sein Mittelwert ist kein Maß für die Genauigkeit gegenüber einem realen Bauteil.
+
+\textbf{1D-Modell.} Für beide Biegeebenen wird die Timoshenko-Theorie mit Schubfaktor \(5/6\) und Rotationsträgheit verwendet. Saint-Venant-Torsion und Längsschwingungen ergänzen die Biegung. Ein Ritz-Ansatz mit zwölf integrierten Legendre-Polynomen je Feld und Abschnitt koppelt die beiden Querschnitte über stetige Felder. Lokale dreidimensionale Verformungen an Einspannung und Stufe werden dabei vereinfacht. Für jede neue Eingabe erhält man sechs Frequenzen und je eine Kennung für Familie und Ordnung.
+
+\clearpage
+\subsection{Wie viel muss das Netz noch lernen?}
+
+Im Pilotversuch mit 24 Geometrien wurde jeder Balken einmal ausgelassen und jeweils auf den übrigen 23 trainiert. Der mittlere absolute prozentuale Fehler (MAPE) betrug 0,79\,\% für das 1D-Modell, 0,86\,\% für das neuronale Korrekturnetz und 0,68\,\% für eine lineare Korrektur. Bei den acht stärksten Sprüngen sank der Fehler von 1,43\,\% im 1D-Modell auf 1,04\,\% im Korrekturnetz. Diese Beobachtung motiviert die größere Studie. Die 24 Balken bilden deren ersten Trainingsblock. Das Auslassungsergebnis und die erste Stufe der neuen Lernkurve verwenden unterschiedliche Testfälle.
+
+Die Hauptstudie umfasst 16 separat erzeugte Latin-Hypercube-Blöcke mit je 24 Balken. In jedem Block entfallen acht Balken auf jedes Drittel des Intervalls für \(r\). Das untere Drittel enthält die stärksten Sprünge. Ein eigener Entwurf liefert 96 weitere Testbalken mit je 32 Fällen pro Gruppe. Die Geometrien der beiden Mengen sind disjunkt. Die Vorhersagen werden für jeden Rang \(k\) unverändert mit der jeweiligen 3D-Frequenz verglichen.
+
+\textbf{Drei Netze.} Das direkte MLP lernt aus acht Eingaben die sechs Frequenzen in Hertz. Das skalierte MLP verwendet \(x=(b/L,h_1/L,r,\alpha,\nu)\) und lernt \(\log(f_k^{\mathrm{3D}}/s)\) mit \(s=\sqrt{E/\rho}/L\). Das Multi-Fidelity-MLP erhält dasselbe \(x\) und lernt die logarithmische Korrektur zur jeweiligen 1D-Frequenz. Da seine sechs Ausgaben festen Frequenzrängen entsprechen, heißt es im Folgenden \emph{Rang-MLP}. Alle drei besitzen zwölf Tanh-Neuronen und sechs lineare Ausgaben. Die lineare Vergleichsrechnung schätzt das Korrekturziel mit denselben fünf standardisierten Merkmalen und einer Ridge-Strafe von 0,001.
+
+\begin{table}[H]
+\centering\small
+\caption{MAPE der ersten sechs Frequenzen in Prozent. Die konstante Korrektur verwendet den mittleren logarithmischen Quotienten je Rang. Das 1D-Modell selbst braucht keine 3D-Trainingsbeispiele.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{MLP ohne 1D-Lösung}&&\multicolumn{3}{c}{Korrektur des 1D-Modells}\\
+\cmidrule(lr){2-3}\cmidrule(lr){5-7}
+\(N\) & Direkt & Skaliert & 1D pur & Konstant & Linear & Rang-MLP\\
+\midrule
+24  & 20,327 & 9,953 & 0,717 & 0,730 & \best{0,598} & 0,743\\
+48  & 14,953 & 6,381 & 0,717 & 0,723 & \best{0,571} & 0,670\\
+96  & 7,858 & 4,137 & 0,717 & 0,719 & 0,538 & \best{0,481}\\
+192 & 5,204 & 3,419 & 0,717 & 0,718 & 0,527 & \best{0,384}\\
+384 & 4,644 & 3,138 & 0,717 & 0,718 & 0,521 & \best{0,324}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Die physikalische Skalierung reduziert die Fehler der direkten Netze bei jeder Trainingsgröße. Das 1D-Modell übertrifft beide dennoch deutlich. Ein mittlerer Faktor je Rang verbessert es kaum. Bei 24 und 48 Fällen ist die lineare Korrektur unter diesen sechs Ansätzen am genauesten. Bei 96 Fällen liegt das Rang-MLP in elf von zwölf Läufen vor der linearen Korrektur.
+
+Die 24 ungestuften Kontrollbalken des Pilotversuchs unterscheiden sich von ihren gestuften Gegenstücken allein durch die konstante Höhe \(h_1\). Der mittlere 1D-Fehler steigt durch die Stufe von 0,61 auf 0,79\,\%. Bei allen acht starken Sprüngen wird die 1D-Näherung schlechter, über alle Gruppen nur bei zehn von 24 Balken. Ein Sprung allein ist damit kein zuverlässiges Kriterium für die Höhe des Fehlers.
+
+\clearpage
+\subsection{Trainingsverfahren bei 384 Referenzen}
+
+Beide Vergleichsreihen verwenden identische Startgewichte innerhalb derselben Architektur und drei Initialisierungen. Das direkte Netz hat 186 Parameter, das Rang-MLP 150. BFGS, Adam und LM minimieren dieselbe regularisierte Quadratsumme je Architektur. Die bayessche Variante (BR) passt die Regularisierung an. Adam verarbeitet den vollen Trainingssatz mit kosinusförmig fallender Lernrate von 0,01 auf 0,0001 in 2\,500 Schritten. LM verwendet eine analytische Jacobi-Matrix. BR erreichte jeweils die Dämpfungsobergrenze, sodass ein Optimum dieser Läufe offenbleibt.
+
+\begin{table}[H]\centering\small
+\caption{Mittelwerte der Fehler in Prozent und Median der Fit-Zeit in Sekunden über drei Starts. Je Verfahren wurden höchstens 2\,500 Iterationen oder Epochen zugelassen.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Direktes MLP}&\multicolumn{3}{c}{Rang-MLP}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Verfahren & MAPE & P95 & Zeit & MAPE & P95 & Zeit\\
+\midrule
+BFGS & 4,644 & 13,755 & 0,30 & \best{0,324} & 0,983 & 0,34\\
+LM & 4,789 & 13,808 & 16,55 & 0,336 & 1,059 & 9,67\\
+LM mit BR & \best{4,398} & 12,135 & 3,05 & 0,335 & 1,043 & 2,81\\
+Adam & 5,210 & 14,020 & 0,52 & 0,341 & 1,041 & 1,04\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Die Zeiten umfassen den Trainingsaufruf nach Aufwärmen mit einem MATLAB-Rechenthread. Laden, 1D-Lösung, gemeinsame Skalierung und Test liegen außerhalb der Messung. Der Wechsel des Lernziels bewirkt hier weit mehr als ein Wechsel des Optimierers. Beim Rang-MLP liegen die vier Mittelwerte nur 0,017 Prozentpunkte auseinander. Die neuen Varianten verwenden einheitlich BFGS. Ein separater Optimierervergleich für die Experten steht aus.
+
+\subsection{Zusammensetzung bei festem Budget}
+
+Aus dem Pool von 384 Fällen wurden je Auswahlregel zwölf Stichproben gezogen und mit je drei Starts trainiert. Maximin und \(k\)-Medoids verwenden die fünf auf die Kandidatenbereiche normierten Eingaben. Beide wählen wie der ausgewogene Zufall 32 Balken je Sprunggruppe. Die gezielte Übergewichtung verteilt die Plätze im Verhältnis 48 zu 24 zu 24.
+
+\begin{table}[H]\centering\small
+\caption{Rang-MLP bei geänderter Trainingsauswahl. MAPE in Prozent insgesamt und getrennt nach Sprungstärke. Die letzte Spalte zeigt das P95 aller Ränge in Prozent.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Auswahl & \(N\) & MAPE & Stark & Mittel & Schwach & P95\\
+\midrule
+Zufall & 96 & 0,4566 & 0,623 & 0,405 & 0,341 & 1,422\\
+Ausgewogener Zufall & 96 & 0,4656 & 0,631 & 0,424 & 0,342 & 1,501\\
+Maximin & 96 & 0,4570 & 0,623 & 0,428 & 0,320 & 1,451\\
+\(k\)-Medoids & 96 & 0,4759 & 0,676 & 0,419 & 0,333 & 1,488\\
+Mehr starke Sprünge & 96 & 0,5056 & 0,624 & 0,457 & 0,437 & 1,538\\
+Zufall & 192 & 0,3765 & 0,520 & 0,341 & 0,268 & 1,196\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Gegenüber ausgewogenem Zufall senkt \(k\)-Medoids den mittleren Abstand zum nächsten Repräsentanten um 18,9\,\%. Die MAPE steigt dennoch. Zufall und Maximin liegen fast gleichauf. Der Wert 0,481\,\% der regulären Lernkurve bei \(N=96\) stammt aus vier anderen, blockweisen Auswahlen. Keine der hier geprüften 96er-Auswahlen erreicht im Mittel das Ergebnis der 192er-Zufallsauswahl.

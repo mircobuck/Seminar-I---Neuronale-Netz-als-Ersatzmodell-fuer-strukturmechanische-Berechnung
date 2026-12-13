@@ -26,14 +26,12 @@ function initialize(root,out,cfg)
         assert(strcmp(staticstudy.hash(fullfile(out,'candidate_design.mat')),  strtrim(fileread(fullfile(out, ...
             'candidate_design.sha256')))),'study:DesignChanged','Historical design checksum mismatch.');
         historicalReferenceCosts=readtable(fullfile(source,'reference_costs.csv'),'TextType','string');
-        for role=["val","interpolation","extrapolation"]
-            locations.(role)=fullfile(source,'references',role);
-        end
     else
+        source=out;
         staticstudy.createDesign(out,cfg);
-        for role=["val","interpolation","extrapolation"]
-            locations.(role)=fullfile(out,'references',role);
-        end
+    end
+    for role=["val","interpolation","extrapolation"]
+        locations.(role)=fullfile(source,'references',role);
     end
     writelines(jsonencode(locations,PrettyPrint=true),fullfile(out,'reference_locations.json'));
     [status,commit]=system(sprintf('git -C "%s" rev-parse HEAD',root));

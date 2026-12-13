@@ -1,0 +1,27 @@
+\clearpage
+\subsection{Was die Vorversuche zum POD-MLP erklären}
+
+Der Hauptvergleich hält die gewählte Architektur über mehrere Trainingsgrößen fest. Frühere Versuche vom 7. bis 10.~November ergänzen ihn durch gezielte Änderungen einzelner Einstellungen. Die folgenden Werte stammen aus der wiederholt verwendeten Validierung mit 128 Balken (IDs 813001 bis 813128). Sie dienen der Erklärung von Modellentscheidungen und sind von den Testwerten in Tabelle~\ref{tab:statik_feld} zu trennen.
+
+\textbf{Welche Koeffizienten zählen?} Standardisiert man jeden POD-Koeffizienten separat, erhält auch eine Komponente mit geringer Streuung erhebliches Gewicht. Eine gemeinsame quadratische Mittelwertskala aller zentrierten Koeffizienten wahrt dagegen ihre relativen Größen. Bei gewichteter orthonormaler Basis entspricht die so skalierte quadratische Abweichung bis auf einen konstanten Faktor dem Fehler innerhalb des rekonstruierten Feldraums.
+
+Auf den 128 Validierungsbalken wurden 420 bereits trainierte Netze verglichen. Getestet wurden zwei Zielfunktionen, sieben Trainingsgrößen von 12 bis 768, zwei Breiten, fünf Tiefen und drei Starts. Bei 768 Trainingsfeldern sank der relative Medianfehler mit gemeinsamer Skalierung von 9,52 auf 3,49\,\% und das P95 von 74,43 auf 26,77\,\%. Die Studie bildete zunächst den Median der Kennzahlen über drei Initialisierungen je Architektur und danach den Mittelwert über zehn Architekturen. Alle zehn verbesserten bei dieser Trainingsgröße beide Maße.
+
+\begin{table}[H]\centering\small
+\caption{Explorative Validierung des POD-MLP mit 768 Trainingsbalken. Jede Zelle enthält den Median über drei Netzstarts. Der Optimierervergleich verwendet 128 Neuronen je Schicht, POD-Rang 10, 200 Epochen, Mini-Batches zu 32 und die Lernrate 0,001.}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Eine Tanh-Schicht}&\multicolumn{2}{c}{Zwei Tanh-Schichten}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Verfahren & Median (\%) & P95 (\%) & Median (\%) & P95 (\%)\\
+\midrule
+Adam & 6,67 & 55,74 & 2,00 & 15,13\\
+RMSProp & 9,56 & 63,05 & 11,12 & 68,49\\
+SGD mit Momentum & 31,63 & 567,42 & 13,67 & 147,79\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Training und Breite.} Adam erzielte unter diesen Einstellungen die kleinsten Fehler. Eigene Abstimmungen für RMSProp und SGD mit Momentum fehlen. Bei Adam minimierte unter fünf geprüften Lernraten 0,003 den mittleren absoluten Feldfehler des einschichtigen Netzes und 0,001 den des zweischichtigen. Bei zwei Schichten und acht Breiten zwischen 16 und 128 erzielten 64 Neuronen den niedrigsten relativen Median (1,61\,\%) und 32 Neuronen das niedrigste P95 (12,83\,\%).
+
+\textbf{Basis oder Regression?} Bei zwei Schichten zu 64 Neuronen wurde der Rang von 1 bis 20 variiert. Schon mit Rang 2 beträgt der Median des reinen Projektionsfehlers bei exakt bekannten Koeffizienten nur 0,047\,\%. Mit vorhergesagten Koeffizienten sind es 1,76\,\%. Rang 15 erreicht mit 1,32\,\% den besten Median der acht geprüften Ränge. Diese Differenz zeigt, warum die reine POD-Energie als Auswahlkriterium für das Netz nicht genügt.

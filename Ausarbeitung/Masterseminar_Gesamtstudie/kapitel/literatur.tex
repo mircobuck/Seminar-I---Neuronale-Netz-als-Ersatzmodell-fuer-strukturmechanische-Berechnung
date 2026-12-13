@@ -1,0 +1,236 @@
+\section{Stand der Forschung}
+\label{sec:stand-forschung}
+
+\subsection{Was soll das Ersatzmodell vom Balken lernen?}
+
+Beim Entwurf eines Kragträgers interessieren je nach Fragestellung sehr
+unterschiedliche Antworten. Für den Nachweis der Gebrauchstauglichkeit
+kann die Verschiebung an einem einzelnen Punkt genügen. Wer die Verformung
+des gesamten Bauteils beurteilen will, braucht ein räumliches Feld. Für
+eine erste Einschätzung möglicher Resonanzen sind wiederum die tiefsten
+Eigenfrequenzen aufschlussreich. Die Studie untersucht die letzten beiden
+Aufgaben. In beiden Fällen liegen Parameter und zugehörige
+Finite-Elemente-Lösungen vor. Wie viel ein Netz lernen muss, hängt davon
+ab, welche Struktur der Antwort bereits in der Darstellung der Daten
+steckt.
+
+Die folgende Literaturauswahl konzentriert sich auf veröffentlichte
+Arbeiten zu Kragträgern und gestuften Balken sowie auf die methodischen
+Grundlagen der im Projekt implementierten Verfahren. Zwei Übersichtsarbeiten
+helfen bei der Einordnung der Modellstufen. Die Auswahl ist thematisch
+und erhebt keinen Anspruch auf eine systematische Erfassung aller
+neuronalen Verfahren in der Strukturmechanik.
+
+Für den Zusammenhang zwischen Last, Geometrie und Eigenfrequenzen liefern
+\citet{Paridie2022} ein Beispiel aus der Strukturmechanik. Sie variieren an
+einem vorgespannten Kragträger unter anderem die Lage und Größe der
+Vorlast und trainieren ein neuronales Netz mit FE-Ergebnissen. Die Arbeit
+zeigt, wie sich aus einem parametrisierten mechanischen Modell eine
+Regressionsaufgabe ableiten lässt. Beim Sprungbalken dieser Studie tritt
+eine andere Schwierigkeit auf. Mit der Lage des Querschnittssprungs und
+dem Höhenverhältnis kann sich ändern, welche Schwingungsfamilie einen
+bestimmten Platz im Spektrum einnimmt.
+
+Eine geometrisch eng verwandte Anwendung untersuchen
+\citet{Moukhliss2026}. Für gestufte Balken mit über die Dicke veränderlichen
+Werkstoffeigenschaften lernen sie unter anderem den Einfluss von Stufenlage
+und Stufenverhältnis auf den Quotienten aus nichtlinearer und linearer
+Schwingungsfrequenz. In der vorliegenden Studie setzt der Quotient
+dagegen die 3D-Frequenz ins Verhältnis zur Frequenz aus einem
+eindimensionalen Balkenmodell. Beide Ansätze nutzen eine bekannte
+Bezugsfrequenz. Die Fehlerwerte der Arbeiten lassen
+sich wegen der unterschiedlichen Zielgrößen und Parameterbereiche
+jedoch nicht unmittelbar vergleichen.
+
+\subsection{Direkte Regression mit MLP und radialen Basisfunktionen}
+
+Ein mehrschichtiges Perzeptron (MLP) bildet Eingangsgrößen über gelernte
+gewichtete Summen und nichtlineare Aktivierungen auf die gewünschten
+Ausgaben ab. Mehrere Ausgaben können dabei dieselben verdeckten Merkmale
+nutzen. So kann beispielsweise eine Änderung der Balkenhöhe zugleich
+mehrere Frequenzen beeinflussen. Der Approximationssatz von
+\citet{Hornik1989} begründet für geeignete Aktivierungen, dass bereits
+eine hinreichend breite verdeckte Schicht stetige Funktionen auf kompakten
+Mengen beliebig genau approximieren kann. Er liefert weder die erforderliche
+Breite für diesen Balken noch eine Fehlerschranke für ein mit endlich
+vielen FE-Fällen trainiertes Netz.
+
+Netze mit radialen Basisfunktionen (RBF) beschreiben die Eingabe über
+Abstände zu Zentren. Broomhead und Lowe \citep{Broomhead1988} entwickeln diesen Ansatz aus
+der mehrdimensionalen Interpolation. Im Projekt reagiert eine Gaußfunktion
+auf den Abstand zwischen dem standardisierten Parametervektor \(x\) und
+dem festen Zentrum \(c_j\) gemäß
+\(\exp(-\|x-c_j\|^2/(2\sigma^2))\).
+Liegt eine neue Geometrie weit von allen Zentren entfernt, fallen bei
+kleiner Breite \(\sigma\) sämtliche Aktivierungen gering aus. Im anderen
+Extrem liefern sehr breite Funktionen über weite Bereiche fast dieselben
+Werte. Beide Fälle erschweren es, Geometrien zu unterscheiden.
+Die Interpretation eines negativen RBF-Befunds sollte deshalb die
+Zentrenwahl, die Breite und den Bereich der untersuchten Eingaben nennen.
+Zusätzliche Schichten hinter den Gaußfunktionen verarbeiten weiterhin
+dieselbe Abstandsinformation.
+
+\subsection{POD als Schnittstelle zwischen Feld und Regression}
+
+Verschiebungen benachbarter Punkte eines Balkens hängen eng zusammen.
+Die \emph{Proper Orthogonal Decomposition} (POD) nutzt solche Zusammenhänge,
+indem sie aus berechneten Lösungen eine gemeinsame Basis gewinnt. Die
+Snapshot-Methode von \citet{Sirovich1987} beschreibt, wie sich dominante
+Muster aus einer Sammlung von Zuständen bestimmen lassen. Im Projekt
+liefert jeder Trainingsfall einen solchen Zustand. Die gewichtete
+Singulärwertzerlegung der zentrierten Felder ergibt eine Basis
+\(\Phi_r\) mit \(r\) Spalten und \(\Phi_r^\top W\Phi_r=I\).
+Die Diagonalmatrix \(W\) enthält die Gewichte der Feldkomponenten.
+
+Für ein Feld \(u\) mit Trainingsmittel \(\bar u\) seien
+\(a=\Phi_r^\top W(u-\bar u)\) die exakten Projektionskoeffizienten
+und \(\widehat a\) ihre Vorhersage. Aus der Orthogonalität folgt
+für die Rekonstruktion \(\widehat u=\bar u+\Phi_r\widehat a\)
+\[
+  \|u-\widehat u\|_W^2
+  =\|u-\bar u-\Phi_r a\|_W^2+\|a-\widehat a\|_2^2 .
+\]
+Der erste Term misst, welcher Anteil des Feldes außerhalb der Basis
+liegt. Der zweite erfasst die Fehler der Regression innerhalb der Basis.
+Ein hoher Anteil erhaltener Trainingsvarianz beantwortet daher nur einen
+Teil der Frage nach der Vorhersagegüte. Ein zusätzlicher Basisvektor
+kann die Darstellung verbessern und zugleich einen schwer vorhersagbaren
+Koeffizienten einführen.
+
+Guo und Hesthaven \citep{Guo2018} koppeln für nichtlineare Strukturprobleme eine
+POD mit Gaußprozessregression (GPR). Das hiesige POD-GPR passt je
+veränderlichem Koeffizienten einen eigenen Gaußprozess an. Die
+Kovarianzfunktion beschreibt, wie stark die Koeffizientenwerte für
+verschiedene Parametersätze zusammenhängen. Beim POD-MLP
+schätzt ein gemeinsames Netz die Koeffizienten.
+\citet{Salvador2021} untersuchen ein verwandtes Vorgehen mit neuronaler
+Regression und einer Kernel-POD. Das Projekt verwendet die lineare POD.
+Für die sechs Frequenzen des gleichförmigen Balkens wirkt sie auf einen
+Vektor von sechs Zahlen mit \(W=I\). Bei vollem Rang bleibt lediglich
+ein Wechsel der Koordinaten. Die dabei gewonnenen Basisvektoren beschreiben
+gemeinsame Änderungen von Frequenzwerten. Räumliche Eigenformen des
+Balkens lassen sich daraus nicht ablesen.
+
+\subsection{Dimensionsanalyse und mechanisches Vorwissen}
+
+Für geometrisch ähnliche, homogene und isotrope Balken mit idealer
+Einspannung lässt sich ein Teil der Frequenzabhängigkeit vorab bestimmen.
+Nach dem Prinzip der Dimensionsanalyse \citep{Buckingham1914} ergibt sich
+für die hier betrachteten Größen die Darstellung
+\[
+ f_k=\frac{\sqrt{E/\rho}}{L}\,
+ g_k\!\left(\frac{b}{L},\frac{h_1}{L},
+            \frac{h_2}{h_1},\frac{L_1}{L},\nu\right).
+\]
+Darin sind \(E\) der Elastizitätsmodul, \(\rho\) die Dichte und \(\nu\)
+die Querkontraktionszahl. Länge \(L\), Breite \(b\), die beiden Höhen
+\(h_1,h_2\) und die Länge \(L_1\) des ersten Abschnitts beschreiben die
+Geometrie. Verdoppelt man bei gleichem Werkstoff alle Längen, halbieren
+sich die Frequenzen. Das skalierte MLP erfüllt diese Beziehung bereits
+durch seine Konstruktion. Es lernt den Logarithmus von \(g_k\) aus fünf
+dimensionslosen Größen. Eine zusätzliche Spitzenmasse würde eine weitere
+Kennzahl erfordern.
+
+Diese Form des physikalischen Vorwissens unterscheidet sich von den
+\emph{Physics-Informed Neural Networks} nach \citet{Raissi2019}.
+Dort gehen Residuen der zugrunde liegenden Differentialgleichungen in
+das Training ein. Die hier untersuchten Netze lernen aus vorgegebenen
+Zielwerten. Die Physik bestimmt die Eingangsgrößen und die Rückrechnung
+in Hertz. Das Netz muss während des Trainings keine räumlichen Ableitungen
+eines Verschiebungsfeldes auswerten.
+
+\subsection{Zwei Modellstufen und die Wahl der Korrektur}
+
+Warum sollte man ein vereinfachtes Balkenmodell mit einer
+dreidimensionalen Rechnung kombinieren? Jaworski und Dowell \citep{Jaworski2008} vergleichen
+für einen mehrfach gestuften Kragträger unter anderem Balkentheorien,
+Schalen- und Volumenelemente mit Messungen. Bereits für die erste
+Biegeschwingung in der betrachteten Ebene beobachten sie Abweichungen
+zwischen den Balkenlösungen und den höherdimensionalen Modellen sowie
+dem Experiment. Das motiviert die Untersuchung eines systematischen
+Modellfehlers. Seine Größe für den hier betrachteten einzelnen Sprung
+muss die eigene Rechnung zeigen. Auch eine perfekte Annäherung an die
+3D-FEM würde zunächst Übereinstimmung mit einer numerischen Referenz
+belegen. Eine experimentelle Validierung des realen Bauteils bliebe offen.
+
+Multi-Fidelity-Verfahren nutzen Modelle unterschiedlicher Genauigkeit
+und Kosten gemeinsam \citep{Peherstorfer2018}. Kennedy und O'Hagan \citep{Kennedy2000}
+verknüpfen Modellstufen in einem statistischen Ansatz über eine skalierte
+Vorhersage der einfacheren Stufe und einen zusätzlichen Differenzprozess.
+Meng und Karniadakis \citep{Meng2020} lernen Zusammenhänge zwischen den Stufen mit mehreren
+gekoppelten neuronalen Netzen. Für den Sprungbalken steht bereits ein
+auswertbares 1D-Modell zur Verfügung. Es erfasst Timoshenko-Biegung in
+zwei Richtungen, Saint-Venant-Torsion und Längsschwingung. Dadurch lässt
+sich die Lernaufgabe auf eine Korrektur beschränken.
+
+Die Literatur unterscheidet unter anderem additive und multiplikative
+Korrekturen \citep{FernandezGodino2023}. Für die positiven Frequenzen
+des eingespannten Balkens verwendet die Studie eine multiplikative
+Korrektur, die sich im Logarithmus als Differenz schreiben lässt.
+Für Rang \(k\) gilt
+\[
+ d_k=\log\!\left(\frac{f^{\mathrm{3D}}_k}{f^{\mathrm{1D}}_k}\right),
+ \qquad
+ \widehat f_k=f^{\mathrm{1D}}_k\exp(\widehat d_k).
+\]
+Der vorzeichenbehaftete relative Fehler ist damit exakt
+\(\exp(\widehat d_k-d_k)-1\). Bei kleinen Abweichungen entspricht er
+näherungsweise dem Fehler der Log-Korrektur. Das erklärt den Bezug zu
+relativen Fehlermaßen. Die quadratische Trainingsfunktion auf
+standardisierten Korrekturen gewichtet Abweichungen dennoch anders als
+der mittlere absolute prozentuale Fehler.
+
+Der Vergleich mit der unkorrigierten 1D-Lösung zeigt den Gesamtnutzen
+der Korrektur. Eine konstante Korrektur je Rang prüft, wie weit bereits
+ein mittlerer Faktor trägt. Eine lineare Regression prüft zusätzlich,
+welchen Anteil eine einfache Abhängigkeit von den fünf Merkmalen erklärt.
+Erst der Vergleich mit diesen beiden Varianten zeigt, welchen Zusatznutzen
+das nichtlineare Netz erzielt. Beim Aufwand pro Vorhersage zählt die
+erneute Auswertung des 1D-Modells mit.
+
+\subsection{Frequenzrang, Schwingungsfamilie und Experten}
+
+Bei parametrischen Eigenwertproblemen können sich Eigenwertzweige
+kreuzen. \citet{Bertrand2023} untersuchen solche Fälle ausdrücklich
+bei der datenbasierten Modellreduktion. Der Effekt lässt sich an zwei
+glatten Frequenzzweigen \(f_a(t)\) und \(f_b(t)\) für eine veränderliche
+Stufenlage \(t\) erkennen. Der untere der beiden Ränge ist
+\(\min(f_a(t),f_b(t))\). Kreuzen sich die Zweige mit unterschiedlichen
+Steigungen, entsteht an dieser Stelle ein Knick. Sagen 1D- und 3D-Modell
+die Kreuzung an leicht unterschiedlichen Stellen voraus, kann die
+Korrektur zwischen den Kreuzungspunkten Frequenzen verschiedener
+Schwingungsfamilien ins Verhältnis setzen.
+
+Für die Verfolgung einer physikalischen Mode nutzen
+Kim und Kim \citep{Kim2000} das \emph{Modal Assurance Criterion} (MAC), das die
+Ähnlichkeit von Eigenformen bewertet. Eine solche Untersuchung würde
+für die vorliegende Studie vergleichbar dargestellte Eigenvektoren
+erfordern. Hier stammen Familie und Ordnungszahl aus der 1D-Rechnung.
+Eine Kennung wie T1 bedeutet, dass die erste Torsionsschwingung im
+1D-Modell diesen Rang belegt. Ob die 3D-Lösung dort dieselbe
+Schwingungsform aufweist, bleibt offen. Ein kleiner mittlerer
+Frequenzfehler kann daher mit vertauschten benachbarten Rängen
+einhergehen.
+
+Das gemeinsame MLP mit Modeninformation erhält Familie und Ordnungszahl
+als zusätzliche Eingaben und liefert pro Aufruf eine Korrektur. Dadurch
+teilen sich alle Familien die Gewichte. Das knüpft an das Prinzip des
+gemeinsamen Lernens verwandter Aufgaben nach \citet{Caruana1997} an.
+Auch seltene
+Längsschwingungen können so von Zusammenhängen profitieren, die das Netz
+an häufigeren Biegeschwingungen gelernt hat. Wie gut dieser Transfer
+funktioniert, ist eine empirische Frage. Trotz der sechs Zielwerte je
+Balken bleibt die Anzahl der untersuchten Geometrien unverändert.
+
+Bei klassischen \emph{Mixtures of Experts} lernt ein separates Netz,
+welche Experten für eine Eingabe zuständig sind \citep{Jacobs1991}.
+Im Projekt bestimmt die 1D-Familie diese Zuordnung eindeutig. Jeder
+Experte erhält ausschließlich die zu seiner Familie gehörenden
+Trainingswerte. Das erlaubt eine eigene Korrekturfunktion für jede
+Schwingungsart und verringert zugleich die verfügbare Datenmenge je
+Teilnetz. Der direkte Vergleich mit dem gemeinsamen, ebenfalls
+modenkonditionierten MLP untersucht damit den Nutzen getrennter
+Gewichte bei ähnlicher Gesamtparameterzahl. Gegenüber dem ursprünglichen
+MLP mit sechs Ausgaben ändern sich zusätzlich die Eingaben und die
+Ausgabeform. Ein Vorteil gegenüber diesem Ausgangsmodell allein ließe
+sich folglich nicht eindeutig der Spezialisierung zuschreiben.

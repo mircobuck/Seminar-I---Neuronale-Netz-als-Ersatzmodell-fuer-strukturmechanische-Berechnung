@@ -1,0 +1,6 @@
+function validateBeams(X)
+%validateBeams Input checks shared by the two independent solvers.
+assert(~isempty(X) && all(X(:,[1:4,6,8])>0,'all') && all(X(:,4)<=1) ...
+    && all(X(:,5)>0 & X(:,5)<1) && all(X(:,7)>-1 & X(:,7)<0.5), ...
+    'stepstudy:Inputs','Expected L,b,h1>0, 0<r<=1, 0<alpha<1, E>0, -1<nu<0.5, rho>0.')
+end

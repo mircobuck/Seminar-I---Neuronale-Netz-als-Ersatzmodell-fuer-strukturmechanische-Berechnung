@@ -1,0 +1,66 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{cmap}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage[scaled=.92]{helvet}
+\usepackage[left=25mm,right=25mm,top=26mm,bottom=25mm,headheight=22pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx,array,booktabs,tabularx,float,placeins,siunitx}
+\sisetup{locale=DE,group-minimum-digits=5}
+\usepackage{xcolor,caption,fancyhdr,titlesec,microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[unicode,colorlinks=true,linkcolor=Ink,citecolor=Teal,urlcolor=Teal,bookmarksnumbered=true]{hyperref}
+\definecolor{Ink}{HTML}{142E47}
+\definecolor{Teal}{HTML}{006D69}
+\definecolor{Rust}{HTML}{AC4B24}
+\definecolor{Grey}{HTML}{4A6374}
+\definecolor{Light}{HTML}{D5E3E4}
+\definecolor{Wash}{HTML}{EFF6F5}
+\urlstyle{same}
+\makeatletter
+\providecommand{\doi}[1]{}
+\renewcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\makeatother
+\newcommand{\stichtag}{12.~Dezember 2026}
+\newcommand{\blatt}{Gesamtstudie}
+\newcommand{\kopf}{Neuronale Ersatzmodelle}
+\newcommand{\kopfzeile}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}}
+\newcommand{\hinweis}[2]{\par\medskip\begingroup\setlength{\fboxsep}{10pt}%
+\noindent\colorbox{Wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright
+\sffamily\small\color{Ink}\textbf{\color{Teal}#1}\enspace #2}}\par\endgroup\medskip}
+\newcommand{\schwerpunkt}[1]{{\Large\sffamily\bfseries\color{Ink}#1\par}}
+\newcommand{\band}[1]{{\sffamily\small\color{Grey}#1\par}}
+\newcommand{\best}[1]{\textbf{\color{Teal}#1}}
+\newcommand{\diagramm}[2]{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{abbildungen/#1.pdf}\caption{#2}\end{figure}}
+\newcommand{\quellen}{\clearpage\phantomsection\addcontentsline{toc}{section}{Literaturverzeichnis}
+\begingroup\small\raggedright\setlength{\bibsep}{6pt}\bibliographystyle{unsrtnat}\bibliography{literatur,training}\endgroup}
+\addto\captionsngerman{\renewcommand{\refname}{Literaturverzeichnis}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{13pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\emergencystretch}{1.8em}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\raggedbottom
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\titleformat{\section}{\normalfont\sffamily\bfseries\LARGE\color{Ink}\raggedright}{\color{Teal}\thesection}{.65em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{Ink}\raggedright}{\color{Teal}\thesubsection}{.7em}{}
+\titleformat{\subsubsection}{\normalfont\sffamily\bfseries\normalsize\color{Ink}\raggedright}{}{}{}
+\titlespacing*{\section}{0pt}{4pt}{10pt}
+\titlespacing*{\subsection}{0pt}{11pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{7pt}{3pt}
+\captionsetup{font={small,sf},labelfont={bf,color=Teal},textfont={color=Grey},labelsep=space,justification=raggedright,singlelinecheck=false,skip=6pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\bfseries\color{Teal}\kopf}
+\fancyhead[R]{\footnotesize\sffamily\color{Grey}\blatt\enspace / \enspace Masterseminar I}
+\fancyfoot[L]{\footnotesize\sffamily\color{Grey}Labor für Strukturmechanik und Akustik\enspace\textbar\enspace THU}
+\fancyfoot[R]{\small\sffamily\bfseries\color{Ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Light}\leaders\hrule height .7pt\hfill}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\rahmen}{\noindent{\color{Teal}\rule{\linewidth}{1.5pt}}\par}

@@ -1,0 +1,46 @@
+\section{Schlussfolgerungen für die Laborpraxis}
+
+\subsection{Welcher Ansatz passt zu welcher Aufgabe?}
+
+Für das statische Verschiebungsfeld liefert POD-GPR die beste der geprüften Interpolationen. Seine längere Anpassungszeit kann sich bei wiederholter Verwendung lohnen. Wenn ein neuronales Modell verlangt wird, erreicht das direkte MLP bei 768 Feldern im Mittel 4,64\,\% Interpolationsfehler. Das POD-MLP erreicht 4,78\,\% und zeigt im untersuchten Extrapolationstest den kleineren mittleren Fehler. Die hohen Extremfehler außerhalb des Trainingsbereichs sprechen für eine gesonderte Prüfung von Grenzfällen.
+
+Beim ungestuften Balken ist das direkte MLP unter den neuronalen Verfahren des Hauptvergleichs besonders interessant. Die Kombination mit POD bringt bei sechs Ausgaben keinen gesicherten Vorteil. Für die spätere Auswahl nach dem P95 erzielt das Netz mit sechs Schichten zu 128 Neuronen den niedrigsten Wert der beiden untersuchten Breiten bei 384 Trainingsfällen. Eine pauschale Empfehlung für tiefe Netze lässt sich aus den übrigen Stufen nicht ableiten.
+
+Beim Sprungbalken verbessert das mechanische Ausgangsmodell bereits die Vorhersage ohne Training. Die Information über Schwingungsfamilie und Ordnung senkt den Fehler der Korrektur weiter. Der Vergleich mit dem Rang-MLP ändert zugleich Eingaben, Ausgabeform und Gewichtsteilung. Der beobachtete Gewinn ist daher dem gesamten Modellaufbau zuzurechnen. Den isolierten Beitrag der Modenkennung könnte ein weiteres Einzelausgabenetz mit ausschließlich einer Rangkennung untersuchen.
+
+\subsection{Entscheidung über die Zahl der 3D-Referenzen}
+
+\begin{tabularx}{\linewidth}{@{}p{.18\linewidth}Y@{}}
+\toprule
+\textbf{Je Fit} & \textbf{Empfehlung für neue Sprungbalken im untersuchten Bereich}\\
+\midrule
+24 Fälle & Die lineare Korrektur ist ein sinnvoller Ausgangspunkt. Die Netze reagieren empfindlich auf die Trainingsauswahl.\\[3pt]
+48 Fälle & Die Modeninformation hilft gegenüber dem Rang-MLP in allen Läufen. Das P95 liegt im Mittel noch über 1\,\%.\\[3pt]
+96 Fälle & Beide modenspezifischen Varianten erreichen im Mittel weniger als 0,30\,\% Fehler. Die Experten haben die kleinere MAPE, das gemeinsame Netz die kleineren P95- und Maximalfehler.\\[3pt]
+\best{192 Fälle} & \textbf{Empfohlener Ausgangspunkt für die Laborerprobung.} Das gemeinsame Netz hält in allen zwölf Läufen das P95 unter 1\,\%. Im Mittel bleiben bei 87 von 96 Balken alle sechs Fehler innerhalb 1\,\%.\\[3pt]
+384 Fälle & Das gemeinsame Netz liefert die kleinste gemessene MAPE von 0,193\,\%. Wenn Rangvertauschungen besonders kritisch sind, sind die Experten und die unveränderte 1D-Reihenfolge zum Vergleich heranzuziehen.\\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+\subsection{Rechenaufwand und Aussagegrenzen}
+
+Die Zahl der Trainingsbalken beantwortet nur einen Teil der Kostenfrage. Wenn sich das Ersatzmodell auf eine Serie von \(Q\) neuen Anfragen anwenden lässt, kann man die Zeiten näherungsweise in Vorlauf und laufenden Aufwand zerlegen. Für den Kostenschnittpunkt gilt bei \(t_{\rm FEM}>t_{\rm Anfrage}\)
+\[
+  Q_{\rm Grenze}=
+  \left\lceil
+  \frac{T_{\rm Referenzen}+T_{\rm Auswahl}+T_{\rm Fit}+T_{\rm Laden}}
+       {t_{\rm FEM}-t_{\rm Anfrage}}
+  \right\rceil .
+\]
+Die Summanden müssen für den jeweiligen Einsatzfall abgegrenzt werden. Existieren die Daten bereits, entfallen ihre Erzeugungskosten bei der Entscheidung über einen weiteren Fit. Für den Aufbau einer neuen Datenbank gehören auch Validierung und gegebenenfalls zusätzliche Prüfgeometrien zum Aufwand. Beim Moden-MLP umfasst die Anfrage die 1D-Eigenwertrechnung, die Bildung der Merkmale und das Netz.
+
+In den 20 Referenzdateien des gestuften Balkens ergeben die gespeicherten Einzelzeiten rund 907~s für die 384 Trainingsbalken und 200~s für die 96 Testbalken. Für die vier 96er-Trainingsmengen liegen die Summen zwischen 3,24 und 5,03~min. Einzelzeiten aus verschiedenen Läufen können sich bei gemeinsamer Ausführung überlagern. Aus ihrer Summe folgt keine gemessene Gesamtdauer. Für die drei Korrekturmodelle fehlt bislang eine Zeitmessung des vollständigen Vorhersagewegs unter gleichen Bedingungen. Eine reale Amortisationsgrenze lässt sich für diese Aufgabe noch nicht angeben.
+
+\subsection{Was vor einem Einsatz zu prüfen bleibt}
+
+\textbf{Unabhängige Geometrien.} Ein neuer Testplan sollte vorab einen primären Fehlermaßstab und eine Modellauswahl festlegen. Erst danach sollten weitere 3D-Fälle innerhalb des Bereichs berechnet werden. Geometrien nahe Modenkreuzungen und seltene Torsions- oder Längsschwingungen eignen sich zusätzlich für einen gezielten Belastungstest. Dessen Ergebnis sollte getrennt von einer repräsentativen Stichprobe ausgewiesen werden.
+
+\textbf{Physikalische Identität.} Wenn die Anwendung eine bestimmte Eigenform benötigt, sind die 3D-Eigenvektoren zu speichern und auf einer gemeinsamen Darstellung zu vergleichen. Bei sehr nahen Eigenwerten ist auch die Stabilität des zugehörigen Unterraums zu untersuchen. Nachträgliches Sortieren würde lediglich die Frequenzfolge ordnen. Die Identität der Schwingung bliebe offen.
+
+\hinweis{Fazit}{Für die betrachteten Balken bringt die mechanische Beschreibung der Zielgröße den größten Fortschritt. Bei mittlerem Datenbudget liegen gemeinsames Netz und Experten eng zusammen. Für das Labor ist das gemeinsame Netz bei 192 Trainingsbalken ein begründeter erster Kandidat, sofern der Fehler der geordneten Frequenzen im Vordergrund steht.}

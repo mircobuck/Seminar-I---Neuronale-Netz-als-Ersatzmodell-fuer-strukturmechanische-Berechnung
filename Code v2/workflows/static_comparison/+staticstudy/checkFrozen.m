@@ -1,4 +1,4 @@
-function checkFrozen(out)
+function manifest = checkFrozen(out)
     %checkFrozen Validate the new freeze and every bound artifact before test access.
     file=fullfile(out,'freeze_manifest.csv');
     seal=fullfile(out,'freeze_manifest.sha256');

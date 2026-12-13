@@ -1,0 +1,30 @@
+\section{Datenquellen und Reproduktion}
+
+Die Aufgabenstellung ist in \path{Projektbeschreibung/CSE_Masterseminar1_Surrogate_Models.pdf} im Projekt abgelegt. Die folgenden Verzeichnisse liegen unter \path{Code v2/experiments/}. Für die Gesamtstudie wurden die dokumentierten Ergebnisse der ersten beiden Aufgaben übernommen. Die neuen Trainings beschränken sich auf den letzten Eintrag der Tabelle.
+
+\begin{table}[H]
+\centering\small
+\caption{Zuordnung der Versuche. Die Ordner mit dem Präfix \texttt{stepped\_beam\_} enthalten jeweils eigene Berichte und Ergebnistabellen.}
+\begin{tabularx}{\linewidth}{@{}p{.49\linewidth}Y@{}}
+\toprule
+Verzeichnis & Datengrundlage\\
+\midrule
+\path{comparison_dual_20261124/static/} und \path{comparison_dual_20261124/modal/} & Hauptvergleiche, Suchkosten, Benchmark, statische Lernkurven und analytische Modalprüfung\\[3pt]
+\path{POD_MLP_LOSS_STUDY_20261107.md} und \path{pod_mlp_*} vom 8. bis 10.~November & Zielfunktion, Optimierung, Lernrate, Breite und Rang in der statischen Validierung\\[3pt]
+\path{modal_mlp64_depth6_val64_20261206/}, \path{modal_mlp128_val64_20261206/} und \path{modal_rbf_grid_20261206/} & Separate Auswahl nach Validierungs-P95, Breite, Tiefe, RBF-Raster und Aufwand\\[3pt]
+\path{stepped_beam_24/} und \path{stepped_beam_learningcurve/} & Pilotversuch, 20 Referenzblöcke, ausgewählte IDs, Netzprüfung und direkte Modelle\\[3pt]
+\path{stepped_beam_optimizers_384/} und \path{stepped_beam_direct_optimizers_384/} & Optimierer mit und ohne mechanisches Ausgangsmodell\\[3pt]
+\path{stepped_beam_sampling/} und \path{stepped_beam_kmedoids/} & Vergleich der Trainingsauswahlen aus dem 384er-Pool\\[3pt]
+\path{stepped_beam_experts/} & Vorversuch bei 384 Fällen, Familien und vierfache Kreuzvalidierung\\[3pt]
+\path{stepped_beam_expert_curve/} & Neue Lernkurven, Einzelvorhersagen, Laufstatistik und Gewichte\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Die frühen FEM-Prüfungen sind unter \path{Code v2/studies/fem_reference_validation_v1/results/} dokumentiert. Die statischen Kennzahlen beruhen auf \path{pipeline_summary.csv}, die modalen auf \path{run_results.csv} mit der Rolle \texttt{main}. In beiden Fällen werden die gespeicherten relativen Fehler für die Darstellung mit 100 multipliziert. Die Sprungbalkentabellen enthalten bereits Prozentwerte.
+
+Der neue MATLAB-Einstieg wird aus \path{Code v2} aufgerufen und ersetzt nur die Dateien des neuen Lernkurvenversuchs. Er liest die vorhandenen 3D-Blöcke schreibgeschützt.
+\begin{center}\small\ttfamily
+run("studies/stepped\_beam\_experts/runStepExpertCurve.m")
+\end{center}
+Die exportierten 29\,376 Vorhersagen des Rang-MLP stimmen mit der früheren Lernkurve überein. Für \(N=384\) stimmen alle 5\,184 Frequenzvorhersagen mit dem früheren Drei-Modell-Vergleich überein. Eine Nachrechnung aus den Gewichten reproduzierte alle 88\,128 Werte mit weniger als \(1{,}1\cdot10^{-11}\)~Hz Abweichung. Das Skript \path{grafiken.py} überprüft die Kennzahlen aus den exportierten Frequenzen und erzeugt Abbildungen sowie den gepaarten Bootstrap mit Startwert 20261212. Die Kreuzvalidierung wurde aus dem Vorversuch übernommen.
