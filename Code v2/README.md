@@ -1,6 +1,26 @@
 # Statischer und modaler FEM-Surrogatvergleich
 
-Vier Methoden sagen aus sechs Balkenparametern das vollstaendige statische Verschiebungsfeld voraus: direktes MLP, vorhandenes RBF-Netz, POD-MLP und POD-GPR. Ausgabe: 1575 Verschiebungen in Metern auf 525 Punkten. Der neue Einstieg `runModalStudy` verwendet dieselben vier Methoden fuer sechs Eigenfrequenzen in Hz. [Modalstudie: Aufbau, Start und Zeitbedarf](docs/MODALSTUDIE.md). Die neue Modalstudie wurde noch nicht gestartet.
+## Eigenwertvorhersage · Stand 17.12.2026
+
+Die [Architekturstudie zu PINN und DeepONet](workflows/frequency_sweep/README.md) vergleicht sieben Modellfamilien auf beiden Balkentypen. [Top 3 auf neuen FEM-Paaren](experiments/frequency_sweep_v1/BESTAETIGUNG.md) · [Vergleich und Lernkurven auf den bisherigen Testfällen](experiments/frequency_sweep_v1/REPORT.md) · [Tiefen, Breiten, Aktivierungen und Optimierer](experiments/frequency_sweep_v1/VERFAHREN.md)
+
+```matlab
+runFrequencySweep("status")
+[fHz,lambda] = compareSweepSpectrum()  % alle sieben Familien, N = 384, Start 42
+```
+
+Die [Frequenzstudie vom 13.12.](experiments/frequency_v1/REPORT.md) vergleicht 25 Modellvarianten für die ersten sechs Eigenfrequenzen von gleichförmigen Balken und Sprungbalken. Die [explorative Erweiterung](experiments/frequency_neural_v1/REPORT.md) ergänzt DeepONet, ein parametrisches Physics-Informed Neural Network (PINN) und dessen Kontrollnetz. Für alle 28 Verfahren sind auch die Eigenwertfehler mit λ = (2πf)² ausgewertet.
+
+[Einordnung und Empfehlung](experiments/frequency_neural_v1/EINORDNUNG.md) · [Testmatrix als CSV](experiments/frequency_neural_v1/summary.csv) · [Versuchsplan und Reproduktion](workflows/frequency_neural/README.md)
+
+```matlab
+[fHz,lambda] = compareBeamSpectrum()  % Beispiel mit den gespeicherten Modellen
+runFrequencyNeuralStudy("status")     % zeigt den Stand ohne neues Training
+```
+
+## Frühere Studien
+
+Die statische Studie vergleicht direktes MLP, RBF-Netz, POD-MLP und POD-GPR für das Verschiebungsfeld aus sechs Balkenparametern. Sie liefert 1.575 Verschiebungen in Metern auf 525 Punkten. Der frühere Einstieg `runModalStudy` verwendet dieselben vier Methoden für sechs Eigenfrequenzen in Hz. [Aufbau der früheren Modalstudie](docs/MODALSTUDIE.md).
 
 ## Bereinigter aktueller Bestand
 

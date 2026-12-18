@@ -1,0 +1,11 @@
+geometry,method,seed,predictSeconds,batchSeconds
+uniform,deeponet,42,0.00109635,0.2002925
+uniform,pinn,42,0.000951625,0.1731664
+uniform,control,42,0.00089505,0.2187536
+uniform,mlp,42,0.0008275,0.185874
+uniform,gpr,0,0.00126545,0.2070511
+stepped,deeponet,42,0.000751075,0.1978737
+stepped,pinn,42,0.000907925,0.1673053
+stepped,control,42,0.0006877,0.1847098
+stepped,mlp,42,0.000983875,0.1729601
+stepped,gpr,0,0.0011265,0.1996878

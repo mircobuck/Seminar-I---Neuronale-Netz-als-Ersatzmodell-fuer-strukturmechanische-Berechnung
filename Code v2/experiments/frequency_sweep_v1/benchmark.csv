@@ -1,0 +1,17 @@
+geometry,method,seed,predictSeconds,batchSeconds
+uniform,mlp,42,0.001508575,0.2816406
+uniform,pod_mlp,42,0.001439575,0.2443718
+uniform,gpr,0,0.001780125,0.4370558
+uniform,pod_gpr,0,0.0015662,0.2758487
+uniform,rbf,0,0.0012692,0.2284933
+uniform,deeponet,42,0.001148825,0.2350397
+uniform,pinn,42,0.0011759,0.2348899
+uniform,control,42,0.001303025,0.22122
+stepped,mlp,42,0.001146875,0.2294885
+stepped,pod_mlp,42,0.000935475,0.2159546
+stepped,gpr,0,0.001479,0.2753295
+stepped,pod_gpr,0,0.00136815,0.2573947
+stepped,rbf,0,0.001271025,0.2410731
+stepped,deeponet,42,0.001272225,0.2096627
+stepped,pinn,42,0.00141695,0.24182
+stepped,control,42,0.001357225,0.2454282

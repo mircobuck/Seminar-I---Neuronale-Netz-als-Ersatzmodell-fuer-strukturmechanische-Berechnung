@@ -2,6 +2,8 @@
 
 # Projektplan: FEM-Daten, Ersatzmodelle und Modellvergleich
 
+> **Nachtrag vom 17.12.2026.** Der [explorative Vergleich zur Eigenwertvorhersage](experiments/frequency_neural_v1/EINORDNUNG.md) ist abgeschlossen. Er ergänzt die [Frequenzstudie](experiments/frequency_v1/REPORT.md) um ein DeepONet mit diskreten Modenabfragen und ein parametrisches PINN mit einer Kontrolle ohne Physikterm. Der [Versuchsplan](workflows/frequency_neural/README.md) beschreibt die gemeinsamen Testfälle und Auswertungen. AP 5 unten betrifft weiterhin das statische Verschiebungsfeld.
+
 **Zweck:** Arbeitsgrundlage für die Aufteilung im Team. Die Arbeitspakete sind
 Vorschläge für eigenständig bearbeitbare Aufgaben, keine Festlegung auf eine
 bestimmte Person und kein bereits durchgeführter Modellvergleich.
