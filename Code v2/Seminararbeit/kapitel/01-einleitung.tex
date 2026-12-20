@@ -1,0 +1,31 @@
+\section{Einleitung und Motivation}
+\label{sec:einleitung}
+
+Bei der Optimierung eines Bauteils werden häufig zahlreiche Varianten
+untersucht. Für jede Variante lässt sich mit der Finite-Elemente-Methode
+(FEM) berechnen, wie sich das Bauteil unter Last verformt und welche
+Eigenfrequenzen es besitzt. Insbesondere bei komplexen Modellen können
+die wiederholten Simulationen einen erheblichen Rechenaufwand verursachen.
+
+Diese Arbeit untersucht, wie gut sich verschiedene neuronale Netze als
+Ersatzmodelle (\emph{Surrogate Models}) für strukturmechanische
+Berechnungen eignen. Ein neuronales Netz lernt anhand bereits
+durchgeführter Simulationen den Zusammenhang zwischen den Eingangsgrößen
+und den gesuchten Ergebnissen. Für neue Bauteilvarianten kann es diese
+Ergebnisse anschließend vorhersagen, ohne die vollständige FE-Simulation
+zu wiederholen.
+
+Als Beispiel dient ein einseitig eingespannter Biegebalken. Zunächst
+wird untersucht, wie genau sich seine statische Auslenkung aus Geometrie,
+Materialeigenschaften und Belastung vorhersagen lässt. Bei konstantem
+Querschnitt lässt sich die Durchbiegung am freien Ende auch analytisch
+bestimmen und als Vergleichswert heranziehen. Anschließend wird die
+Untersuchung auf die Eigenfrequenzen von Balken mit konstantem und
+abgestuftem Querschnitt erweitert.
+
+Die in MATLAB umgesetzten Netze werden an Balkenvarianten geprüft, die
+im Training nicht vorkamen. Im Mittelpunkt steht dabei, wie sich die
+Netzarchitektur, das Trainingsverfahren sowie die Größe und Zusammensetzung
+des Trainingsdatensatzes auf die Vorhersagegenauigkeit auswirken.
+Für den praktischen Einsatz ist zudem entscheidend, wie viele
+Referenzberechnungen für das Training erforderlich sind.

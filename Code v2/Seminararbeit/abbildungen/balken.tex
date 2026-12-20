@@ -1,0 +1,19 @@
+% Schematische Seitenansicht. Die Breite b liegt senkrecht zur Zeichenebene.
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,ma/.style={Blau,thin,<->}]
+  \foreach \y in {-1,-.84,...,1.08}
+    \draw[Grau,thin] (0,\y) -- ++(-.22,-.18);
+  \draw[fill=Flaeche,draw=Tinte,thick] (0,.74) -- (6.6,.74)
+    -- (6.6,.36) -- (11,.36) -- (11,-.36) -- (6.6,-.36)
+    -- (6.6,-.74) -- (0,-.74) -- cycle;
+  \draw[Tinte,very thick] (0,-1.05) -- (0,1.12);
+  \draw[Grau,dash pattern=on 5pt off 2pt on 1pt off 2pt,->]
+    (0,0) -- (13.05,0) node[right] {\(x\)};
+  \draw[Linie] (0,1.13) -- (0,1.49) (6.6,.78) -- (6.6,1.49)
+    (0,-1.12) -- (0,-1.54) (11,-.41) -- (11,-1.54)
+    (11.05,.36) -- (11.92,.36) (11.05,-.36) -- (11.92,-.36);
+  \draw[ma] (0,1.28) -- node[above] {\(\alpha L\)} (6.6,1.28);
+  \draw[ma] (0,-1.33) -- node[below] {\(L\)} (11,-1.33);
+  \draw[ma] (1.25,-.74) -- node[right,fill=Flaeche,inner sep=2pt] {\(h_1\)} (1.25,.74);
+  \draw[ma] (11.65,-.36) -- (11.65,.36);
+  \node[Blau,above right,inner sep=1pt] at (11.96,.05) {\(h_2\)};
+\end{tikzpicture}

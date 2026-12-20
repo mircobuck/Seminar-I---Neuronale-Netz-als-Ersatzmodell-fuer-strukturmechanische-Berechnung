@@ -1,0 +1,11 @@
+/build/
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.synctex(busy)
+*.lof
+*.lot
+*.run.xml
+*.bcf

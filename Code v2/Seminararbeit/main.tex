@@ -1,0 +1,31 @@
+% !TeX program = pdflatex
+% Im Ordner Seminararbeit kompilieren. Anleitung in README.md.
+\documentclass[
+  paper=a4,fontsize=11pt,oneside,parskip=half-,
+  numbers=noenddot,bibliography=totoc,captions=tableheading
+]{scrartcl}
+
+\input{metadaten}
+\input{layout}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{vorspann/titelseite}
+\pagenumbering{Roman}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+
+\pagenumbering{arabic}
+\input{kapitel/01-einleitung}
+\input{kapitel/02-forschungsstand}
+\input{kapitel/03-referenzmodelle}
+\input{kapitel/04-vergleichsstudie}
+\input{kapitel/05-ergebnisse}
+\input{kapitel/06-diskussion}
+\input{kapitel/07-fazit}
+
+% Bei der ersten Literaturangabe wieder aktivieren.
+% \bibliographystyle{unsrtnat}
+% \bibliography{literatur}
+\end{document}

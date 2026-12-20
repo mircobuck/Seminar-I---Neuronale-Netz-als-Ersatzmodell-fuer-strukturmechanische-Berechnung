@@ -1,0 +1,64 @@
+% Gemeinsame Einstellungen für Text, Verzeichnisse und Abbildungen
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\IfFileExists{FiraSans.sty}{\usepackage[scaled=.96,lining]{FiraSans}}{\usepackage[scaled=.94]{helvet}}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[left=27mm,right=25mm,top=28mm,bottom=28mm,headheight=16pt,headsep=9mm,footskip=14mm]{geometry}
+\usepackage{scrlayer-scrpage}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi.org/#1}}}
+
+\definecolor{Tinte}{HTML}{20292F}
+\definecolor{Grau}{HTML}{485862}
+\definecolor{Blau}{HTML}{006585}
+\definecolor{Hellblau}{HTML}{80C6E0}
+\definecolor{Linie}{HTML}{B8CCD5}
+\definecolor{Flaeche}{HTML}{E7F4FA}
+\hypersetup{
+  pdftitle={\Arbeitstitel},pdfauthor={\Verfasser},pdflang={de-DE},
+  pdfsubject={\Veranstaltung},bookmarksnumbered=true,
+  colorlinks=true,linkcolor=Tinte,citecolor=Blau,urlcolor=Blau
+}
+\setkomafont{disposition}{\sffamily\bfseries\color{Tinte}}
+\setkomafont{section}{\LARGE}
+\setkomafont{subsection}{\large}
+\setkomafont{caption}{\small}
+\setkomafont{captionlabel}{\sffamily\bfseries\color{Blau}}
+\renewcommand*{\captionformat}{\enskip}
+\renewcommand*{\sectionformat}{\textcolor{Blau}{\thesection}\enskip}
+\setcounter{tocdepth}{2}
+\setlength{\bibsep}{.75\baselineskip}
+\renewcommand{\bibfont}{\small}
+\linespread{1.06}
+\emergencystretch=1.5em
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\clearpairofpagestyles
+\setkomafont{pageheadfoot}{\sffamily\small\color{Grau}}
+\setkomafont{pagenumber}{\sffamily\bfseries\color{Tinte}}
+\ihead{\Kurztitel}
+\ohead{\ifarbeitsfassung Arbeitsfassung\else Seminararbeit\fi}
+\ifoot{\Veranstaltung}
+\ofoot{\pagemark}
+\KOMAoptions{headsepline=.5pt}
+\setkomafont{headsepline}{\color{Linie}}
+\pagestyle{scrheadings}
+
+% Im Abgabemodus erzeugen fehlende Pflichtangaben einen Hinweis im Protokoll.
+\newcommand{\Titelfeld}[2]{%
+  \textcolor{Grau}{#1} &
+  \ifx#2\empty
+    \ifarbeitsfassung\textcolor{Linie}{\rule[-1pt]{.85\linewidth}{.5pt}}%
+    \else\PackageWarningNoLine{Seminararbeit}{Angabe fehlt: #1}\fi
+  \else #2\fi\\[.45em]}
